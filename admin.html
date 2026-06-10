@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Admin Area Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="admin">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item active" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search user, role, module, threshold..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>3 policy alerts pending review</b><small>Security policy violations detected</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>New user access request</b><small>operation.new@nitmc.gov.my</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Audit health 99%</b><small>All systems logging normally</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>System Administrator</small></div></div>
+        </div>
+      </header>
+
+      <section class="content admin-content" data-keywords="user access analytics configuration threshold management admin rbac security audit">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">System Administration</div>
+            <h1>Admin Area Dashboard</h1>
+            <div class="subtitle">User access, analytics configuration and threshold management for NITMC platform governance.</div>
+          </div>
+          <div class="filters">
+            <div class="filter-box">
+              Environment
+              <small>Production / KKR NITMC POC</small>
+            </div>
+            <div class="filter-box">
+              Access Mode
+              <small>RBAC + Audit Enabled</small>
+            </div>
+            <button class="button primary" data-action="add-user">+ Add User</button>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="admin-kpi-grid">
+          <article class="card" data-card data-keywords="active users 128 rbac role-based access">
+            <div class="card-title">Active Users</div>
+            <div class="kpi-value accent">128</div>
+            <div class="kpi-row"><span class="badge blue">RBAC</span> role-based access</div>
+          </article>
+          <article class="card" data-card data-keywords="admin accounts 12 privileged">
+            <div class="card-title">Admin Accounts</div>
+            <div class="kpi-value" style="color:var(--purple)">12</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">privileged users</div>
+          </article>
+          <article class="card" data-card data-keywords="analytics modules 15 enabled">
+            <div class="card-title">Analytics Modules</div>
+            <div class="kpi-value success">15</div>
+            <div class="kpi-row"><span class="badge green">Enabled</span></div>
+          </article>
+          <article class="card" data-card data-keywords="threshold rules 42 alert limits">
+            <div class="card-title">Threshold Rules</div>
+            <div class="kpi-value warning">42</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">active alert limits</div>
+          </article>
+          <article class="card" data-card data-keywords="policy alerts 3 review pending">
+            <div class="card-title">Policy Alerts</div>
+            <div class="kpi-value danger">3</div>
+            <div class="kpi-row"><span class="badge red">Review</span> pending action</div>
+          </article>
+          <article class="card" data-card data-keywords="audit health 99% logging coverage">
+            <div class="card-title">Audit Health</div>
+            <div class="kpi-value success">99%</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">logging coverage</div>
+          </article>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="admin-main-grid">
+
+          <!-- User Access Management -->
+          <article class="card" data-card data-keywords="user access management rbac roles operators admin viewer planner">
+            <div class="card-title">
+              User Access Management
+              <button class="ghost-button" data-action="add-user">+ Add</button>
+            </div>
+            <div class="admin-user-list">
+              <div class="admin-user">
+                <div class="admin-user-avatar" style="background:var(--accent)">A</div>
+                <div class="admin-user-info">
+                  <b>admin@nitmc.gov.my</b>
+                  <small>Full access · last login 11:42 AM</small>
+                </div>
+                <span class="admin-role">Admin</span>
+              </div>
+              <div class="admin-user">
+                <div class="admin-user-avatar" style="background:var(--success)">O</div>
+                <div class="admin-user-info">
+                  <b>operation.user@nitmc.gov.my</b>
+                  <small>Operation dashboard + incident queue</small>
+                </div>
+                <span class="admin-role op">Operator</span>
+              </div>
+              <div class="admin-user">
+                <div class="admin-user-avatar" style="background:var(--amber)">E</div>
+                <div class="admin-user-info">
+                  <b>executive.viewer@nitmc.gov.my</b>
+                  <small>Executive dashboard read-only</small>
+                </div>
+                <span class="admin-role viewer">Viewer</span>
+              </div>
+              <div class="admin-user">
+                <div class="admin-user-avatar" style="background:var(--purple)">P</div>
+                <div class="admin-user-info">
+                  <b>planner@nitmc.gov.my</b>
+                  <small>City planner + simulation tools</small>
+                </div>
+                <span class="admin-role planner">Planner</span>
+              </div>
+              <div class="admin-user">
+                <div class="admin-user-avatar" style="background:#0ea5e9">D</div>
+                <div class="admin-user-info">
+                  <b>data.admin@nitmc.gov.my</b>
+                  <small>Agency integration + data quality</small>
+                </div>
+                <span class="admin-role data">Data Admin</span>
+              </div>
+              <div class="admin-user">
+                <div class="admin-user-avatar" style="background:var(--danger)">S</div>
+                <div class="admin-user-info">
+                  <b>security.audit@nitmc.gov.my</b>
+                  <small>Audit trail + security policy</small>
+                </div>
+                <span class="admin-role security">Security</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Analytics Configuration -->
+          <article class="card" data-card data-keywords="analytics configuration modules congestion incident prediction sustainability social llm">
+            <div class="card-title">
+              Analytics Configuration
+              <span class="badge blue">5 / 6 Active</span>
+            </div>
+            <div class="admin-config-grid">
+              <div class="admin-config">
+                <b>Congestion Analytics</b>
+                <small>Flow, speed, delay and queue processing.</small>
+                <div class="admin-toggle">
+                  <div class="admin-toggle-track on"><div class="admin-toggle-thumb"></div></div>
+                  <span class="admin-toggle-label">Enabled</span>
+                </div>
+              </div>
+              <div class="admin-config">
+                <b>Incident Detection</b>
+                <small>CCTV, social media and operator event correlation.</small>
+                <div class="admin-toggle">
+                  <div class="admin-toggle-track on"><div class="admin-toggle-thumb"></div></div>
+                  <span class="admin-toggle-label">Enabled</span>
+                </div>
+              </div>
+              <div class="admin-config">
+                <b>Prediction Engine</b>
+                <small>AI congestion forecast and traffic dispersion.</small>
+                <div class="admin-toggle">
+                  <div class="admin-toggle-track on"><div class="admin-toggle-thumb"></div></div>
+                  <span class="admin-toggle-label">Enabled</span>
+                </div>
+              </div>
+              <div class="admin-config">
+                <b>Sustainability KPI</b>
+                <small>Fuel wastage, idle time and carbon estimate.</small>
+                <div class="admin-toggle">
+                  <div class="admin-toggle-track on"><div class="admin-toggle-thumb"></div></div>
+                  <span class="admin-toggle-label">Enabled</span>
+                </div>
+              </div>
+              <div class="admin-config">
+                <b>Social Media Intelligence</b>
+                <small>Sentiment and public concern analysis.</small>
+                <div class="admin-toggle">
+                  <div class="admin-toggle-track on"><div class="admin-toggle-thumb"></div></div>
+                  <span class="admin-toggle-label">Enabled</span>
+                </div>
+              </div>
+              <div class="admin-config">
+                <b>LLM Summary</b>
+                <small>Executive brief and incident narrative generation.</small>
+                <div class="admin-toggle">
+                  <div class="admin-toggle-track"><div class="admin-toggle-thumb"></div></div>
+                  <span class="admin-toggle-label">Disabled</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Threshold Management -->
+          <article class="card" data-card data-keywords="threshold management congestion severity queue length speed drop incident confidence data quality">
+            <div class="card-title">
+              Threshold Management
+              <button class="ghost-button" data-action="edit-thresholds">Edit</button>
+            </div>
+            <div class="admin-threshold-list">
+              <div class="admin-threshold">
+                <div class="admin-threshold-top">
+                  <span>Congestion Severity</span>
+                  <span class="badge red">85%</span>
+                </div>
+                <div class="progress"><span class="danger" style="width:85%"></span></div>
+              </div>
+              <div class="admin-threshold">
+                <div class="admin-threshold-top">
+                  <span>Queue Length Alert</span>
+                  <span class="badge orange">120 m</span>
+                </div>
+                <div class="progress"><span class="warning" style="width:70%"></span></div>
+              </div>
+              <div class="admin-threshold">
+                <div class="admin-threshold-top">
+                  <span>Speed Drop</span>
+                  <span class="badge orange">35%</span>
+                </div>
+                <div class="progress"><span class="warning" style="width:55%"></span></div>
+              </div>
+              <div class="admin-threshold">
+                <div class="admin-threshold-top">
+                  <span>Incident Confidence</span>
+                  <span class="badge blue">75%</span>
+                </div>
+                <div class="progress"><span style="width:75%;background:var(--accent)"></span></div>
+              </div>
+              <div class="admin-threshold">
+                <div class="admin-threshold-top">
+                  <span>Data Quality Score</span>
+                  <span class="badge green">90%</span>
+                </div>
+                <div class="progress"><span class="success" style="width:90%"></span></div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Bottom Grid -->
+        <div class="admin-bottom-grid">
+
+          <!-- Role Permission Matrix -->
+          <article class="card" data-card data-keywords="role permission matrix admin operator planner executive dashboards configure approve">
+            <div class="card-title">Role Permission Matrix</div>
+            <table class="admin-perm-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Dashboards</th>
+                  <th>Configure</th>
+                  <th>Approve</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="admin-role" style="display:inline-flex">Admin</span></td>
+                  <td>All</td>
+                  <td><span class="badge green">Yes</span></td>
+                  <td><span class="badge green">Yes</span></td>
+                </tr>
+                <tr>
+                  <td><span class="admin-role op" style="display:inline-flex">Operator</span></td>
+                  <td>Operation, Map, Incident</td>
+                  <td><span class="badge orange">Limited</span></td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><span class="admin-role planner" style="display:inline-flex">Planner</span></td>
+                  <td>City Planner, Simulation</td>
+                  <td><span class="badge blue">Scenario</span></td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><span class="admin-role viewer" style="display:inline-flex">Executive</span></td>
+                  <td>Executive</td>
+                  <td>No</td>
+                  <td>No</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <!-- Audit Activity -->
+          <article class="card" data-card data-keywords="audit trail activity log role update threshold module user">
+            <div class="card-title">
+              Audit Activity
+              <button class="ghost-button" data-action="view-audit">View all</button>
+            </div>
+            <div class="admin-audit-list">
+              <div class="admin-audit-row">
+                <div class="admin-audit-icon">⬡</div>
+                <div class="admin-audit-info">
+                  <b>Role updated</b>
+                  <small>planner@nitmc.gov.my granted simulation access</small>
+                </div>
+                <span class="admin-audit-time">11:28</span>
+              </div>
+              <div class="admin-audit-row">
+                <div class="admin-audit-icon orange">◧</div>
+                <div class="admin-audit-info">
+                  <b>Threshold changed</b>
+                  <small>Congestion severity changed from 80% → 85%</small>
+                </div>
+                <span class="admin-audit-time">10:52</span>
+              </div>
+              <div class="admin-audit-row">
+                <div class="admin-audit-icon purple">◈</div>
+                <div class="admin-audit-info">
+                  <b>Module enabled</b>
+                  <small>Sustainability KPI switched on</small>
+                </div>
+                <span class="admin-audit-time">09:44</span>
+              </div>
+              <div class="admin-audit-row">
+                <div class="admin-audit-icon green">◉</div>
+                <div class="admin-audit-info">
+                  <b>New user added</b>
+                  <small>operation.user@nitmc.gov.my</small>
+                </div>
+                <span class="admin-audit-time">09:10</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Access Trend -->
+          <article class="card" data-card data-keywords="access trend logins per day week dashboard usage">
+            <div class="card-title">Access Trend <span class="badge">This Week</span></div>
+            <div class="admin-chart">
+              <div class="bar-wrap">
+                <span class="bar-value">62</span>
+                <div class="bar h-62"></div>
+                <div class="x">Mon</div>
+              </div>
+              <div class="bar-wrap">
+                <span class="bar-value">78</span>
+                <div class="bar h-78"></div>
+                <div class="x">Tue</div>
+              </div>
+              <div class="bar-wrap">
+                <span class="bar-value">68</span>
+                <div class="bar h-68"></div>
+                <div class="x">Wed</div>
+              </div>
+              <div class="bar-wrap">
+                <span class="bar-value">85</span>
+                <div class="bar success h-85"></div>
+                <div class="x">Thu</div>
+              </div>
+              <div class="bar-wrap">
+                <span class="bar-value">74</span>
+                <div class="bar amber h-74"></div>
+                <div class="x">Fri</div>
+              </div>
+              <div class="bar-wrap">
+                <span class="bar-value">49</span>
+                <div class="bar purple h-49"></div>
+                <div class="x">Sat</div>
+              </div>
+            </div>
+            <p class="subtitle" style="margin-top:6px;">Daily dashboard logins · peak Thu 85 sessions</p>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Admin Area dashboard.</span>
+          <span>System admin feed updated 07/12/2021 11:42 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-9"></script>
+</body>
+</html>

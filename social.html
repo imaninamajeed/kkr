@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Social Media Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="social">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item active" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search post, source, category, location..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>Concern spike detected</b><small>Traffic jam mentions up 34% in last hour</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Road closure trending</b><small>47.6% of mentions are road-related</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Sentiment stabilised</b><small>Neutral dominance at 95.5% — no escalation</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Social Analyst</small></div></div>
+        </div>
+      </header>
+
+      <section class="content social-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Social Media Intelligence</div>
+            <h1>Social Media Dashboard</h1>
+            <p class="subtitle">Sentiment, complaints, incident mentions and public concern index for traffic-related public feedback.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box">Date Range<small>09/11/2021 — 09/11/2021</small></div>
+            <div class="filter-box">Source<small>LLM Trafik / Public Posts</small></div>
+            <button class="button primary" data-action="fetch-social"><span class="button-icon">↻</span>Fetch Now</button>
+          </div>
+        </div>
+
+        <!-- KPI row -->
+        <div class="social-kpi-grid">
+          <article class="card" data-card data-keywords="sentiment neutral 95.5 percent dominant">
+            <div class="card-title">Dominant Sentiment</div>
+            <div class="kpi-value warning">95.5<span>%</span></div>
+            <div class="kpi-row"><span class="status warning">Neutral</span> dominant sentiment</div>
+          </article>
+          <article class="card" data-card data-keywords="complaints 805 traffic related posts total">
+            <div class="card-title">Total Complaints</div>
+            <div class="kpi-value accent">805</div>
+            <div class="kpi-row">traffic-related posts</div>
+          </article>
+          <article class="card" data-card data-keywords="incident mentions 384 road closure hazard accident">
+            <div class="card-title">Incident Mentions</div>
+            <div class="kpi-value purple">384</div>
+            <div class="kpi-row">road closure · hazard · accident</div>
+          </article>
+          <article class="card" data-card data-severity="danger" data-keywords="public concern index high watch traffic spike">
+            <div class="card-title">Public Concern Index</div>
+            <div class="kpi-value danger">High</div>
+            <div class="kpi-row"><span class="status danger">Watch</span> traffic concern spike</div>
+          </article>
+          <article class="card" data-card data-keywords="traffic category 50.8 percent dominant">
+            <div class="card-title">Traffic Category</div>
+            <div class="kpi-value accent">50.8<span>%</span></div>
+            <div class="kpi-row">dominant category</div>
+          </article>
+          <article class="card" data-card data-keywords="road closure 47.6 percent secondary category">
+            <div class="card-title">Road Closure</div>
+            <div class="kpi-value purple">47.6<span>%</span></div>
+            <div class="kpi-row">secondary category</div>
+          </article>
+        </div>
+
+        <!-- Main grid -->
+        <div class="social-main-grid">
+          <!-- Left: filter + breakdown panels -->
+          <div class="social-filter-panel">
+
+            <article class="card" data-card data-keywords="filters date range source fetch">
+              <div class="card-title">Filters</div>
+              <button class="button primary" style="width:100%;margin-bottom:12px" data-action="fetch-social"><span class="button-icon">↻</span>Fetch Now</button>
+              <div class="social-field">
+                <span class="social-field-label">Date Range</span>
+                <span class="social-field-value">09/11/2021</span>
+              </div>
+              <div class="social-field">
+                <span class="social-field-label">Source</span>
+                <span class="social-field-value">LLM Trafik</span>
+              </div>
+              <div class="social-field">
+                <span class="social-field-label">Platform</span>
+                <span class="social-field-value">All (X · Facebook)</span>
+              </div>
+            </article>
+
+            <article class="card" data-card data-keywords="category breakdown accident hazard road closure traffic general">
+              <div class="card-title">Category Breakdown</div>
+              <div class="cat-stack">
+                <div class="cat-bar" style="background:#dc2626"><span class="cat-pct">0%</span><span class="cat-name">Accident</span></div>
+                <div class="cat-bar" style="background:#ea580c"><span class="cat-pct">0.3%</span><span class="cat-name">Hazard</span></div>
+                <div class="cat-bar" style="background:#7c3aed"><span class="cat-pct">47.6%</span><span class="cat-name">Road Closure</span></div>
+                <div class="cat-bar" style="background:#1d4ed8"><span class="cat-pct">50.8%</span><span class="cat-name">Traffic</span></div>
+                <div class="cat-bar" style="background:#0891b2"><span class="cat-pct">1.3%</span><span class="cat-name">General</span></div>
+              </div>
+            </article>
+
+            <article class="card" data-card data-keywords="sentiment positive neutral negative percentage">
+              <div class="card-title">Sentiment Split</div>
+              <div class="cat-stack">
+                <div class="cat-bar" style="background:#15803d"><span class="cat-pct">2.4%</span><span class="cat-name">Positive</span></div>
+                <div class="cat-bar cat-bar-lg" style="background:#d97706"><span class="cat-pct">95.5%</span><span class="cat-name">Neutral</span></div>
+                <div class="cat-bar" style="background:#dc2626"><span class="cat-pct">2.1%</span><span class="cat-name">Negative</span></div>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Right: tweet feed -->
+          <article class="card" data-card data-keywords="post intelligence queue x social mentions">
+            <div class="card-title">
+              Post Intelligence Queue
+              <span class="badge blue">50 records</span>
+            </div>
+            <div class="tweet-list">
+
+              <div class="tweet">
+                <div class="tweet-content">
+                  <div class="tweet-meta">
+                    <span class="tweet-author">?? ??</span>
+                    <span class="tweet-handle">@harraz_ifn</span>
+                  </div>
+                  <p class="tweet-body">Living far away from work where you need to drive 2–3 hours in traffic jam is just crazy.</p>
+                  <span class="tweet-time">2:16 PM · November 9, 2021</span>
+                </div>
+                <div class="tweet-tags">
+                  <span class="tweet-tag traffic">TRAFFIC</span>
+                  <span class="tweet-tag negative">NEGATIVE</span>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="tweet-content">
+                  <div class="tweet-meta">
+                    <span class="tweet-author">The Star</span>
+                    <span class="tweet-handle">@staronline</span>
+                  </div>
+                  <p class="tweet-body">Watch where you put those traffic cones, say cops to contractors.</p>
+                  <span class="tweet-time">2:11 PM · November 9, 2021</span>
+                </div>
+                <div class="tweet-tags">
+                  <span class="tweet-tag traffic">TRAFFIC</span>
+                  <span class="tweet-tag negative">NEGATIVE</span>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="tweet-content">
+                  <div class="tweet-meta">
+                    <span class="tweet-author">Dir.</span>
+                    <span class="tweet-handle">@mhidhriv</span>
+                  </div>
+                  <p class="tweet-body">Bagi aku worth the price, tapi condition tak tahu sebab tak siap lagi. Future kena hadap traffic jammed.</p>
+                  <span class="tweet-time">1:37 PM · November 9, 2021</span>
+                </div>
+                <div class="tweet-tags">
+                  <span class="tweet-tag traffic">TRAFFIC</span>
+                  <span class="tweet-tag neutral">NEUTRAL</span>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="tweet-content">
+                  <div class="tweet-meta">
+                    <span class="tweet-author">LLM Trafik</span>
+                    <span class="tweet-handle">@LLMinfotrafik</span>
+                  </div>
+                  <p class="tweet-body">Terdapat kerja penyenggaraan jalan. Lorong kanan ditutup. Trafik dilokasi masih terkawal.</p>
+                  <span class="tweet-time">11:10 AM · November 9, 2021</span>
+                </div>
+                <div class="tweet-tags">
+                  <span class="tweet-tag road-closure">ROAD CLOSURE</span>
+                  <span class="tweet-tag neutral">NEUTRAL</span>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="tweet-content">
+                  <div class="tweet-meta">
+                    <span class="tweet-author">myRAP</span>
+                    <span class="tweet-handle">@myRAP_official</span>
+                  </div>
+                  <p class="tweet-body">Kereta runtuh di Km 34 LDP. Semua lorong dibuka semula. Trafik masih perlahan di kawasan berkenaan.</p>
+                  <span class="tweet-time">10:45 AM · November 9, 2021</span>
+                </div>
+                <div class="tweet-tags">
+                  <span class="tweet-tag accident">ACCIDENT</span>
+                  <span class="tweet-tag neutral">NEUTRAL</span>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="tweet-content">
+                  <div class="tweet-meta">
+                    <span class="tweet-author">LLM Trafik</span>
+                    <span class="tweet-handle">@LLMinfotrafik</span>
+                  </div>
+                  <p class="tweet-body">Update: Laluan LDP arah Puchong sesak sehingga Kelang Lama interchange. Anggaran 45 minit lewat.</p>
+                  <span class="tweet-time">10:22 AM · November 9, 2021</span>
+                </div>
+                <div class="tweet-tags">
+                  <span class="tweet-tag traffic">TRAFFIC</span>
+                  <span class="tweet-tag neutral">NEUTRAL</span>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="tweet-content">
+                  <div class="tweet-meta">
+                    <span class="tweet-author">KKR Malaysia</span>
+                    <span class="tweet-handle">@KKRMalaysia</span>
+                  </div>
+                  <p class="tweet-body">Kerja baik-pulih jalan sedang dijalankan selepas kejadian banjir kilat. Pengguna jalan dinasihatkan berhati-hati.</p>
+                  <span class="tweet-time">9:47 AM · November 9, 2021</span>
+                </div>
+                <div class="tweet-tags">
+                  <span class="tweet-tag road-closure">ROAD CLOSURE</span>
+                  <span class="tweet-tag neutral">NEUTRAL</span>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="tweet-content">
+                  <div class="tweet-meta">
+                    <span class="tweet-author">KL Sentral</span>
+                    <span class="tweet-handle">@KLSentral_MY</span>
+                  </div>
+                  <p class="tweet-body">Pengumuman: Perkhidmatan transit terjejas akibat kerosakan infrastruktur. Penumpang diminta bersabar dan mencari alternatif.</p>
+                  <span class="tweet-time">8:30 AM · November 9, 2021</span>
+                </div>
+                <div class="tweet-tags">
+                  <span class="tweet-tag general">GENERAL</span>
+                  <span class="tweet-tag negative">NEGATIVE</span>
+                </div>
+              </div>
+
+            </div>
+          </article>
+        </div>
+
+        <!-- Bottom grid -->
+        <div class="social-bottom-grid">
+
+          <article class="card" data-card data-keywords="post x count trend hourly volume">
+            <div class="card-title">Post Volume</div>
+            <div class="social-legend">
+              <span><span class="social-dot" style="background:#2563eb"></span>Count</span>
+            </div>
+            <div class="social-linechart">
+              <svg viewBox="0 0 420 120" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="grad-count" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2563eb" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <polygon fill="url(#grad-count)" points="0,120 0,75 60,70 120,95 180,80 240,88 300,96 360,58 420,110 420,120"/>
+                <polyline fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="0,75 60,70 120,95 180,80 240,88 300,96 360,58 420,110"/>
+              </svg>
+            </div>
+            <div class="social-chart-labels">
+              <span>8AM</span><span>9AM</span><span>10AM</span><span>11AM</span><span>12PM</span><span>1PM</span><span>2PM</span><span>3PM</span>
+            </div>
+          </article>
+
+          <article class="card" data-card data-keywords="category trend traffic road closure over time">
+            <div class="card-title">Category Trend</div>
+            <div class="social-legend">
+              <span><span class="social-dot" style="background:#1d4ed8"></span>Traffic</span>
+              <span><span class="social-dot" style="background:#7c3aed"></span>Road Closure</span>
+            </div>
+            <div class="social-linechart">
+              <svg viewBox="0 0 420 120" preserveAspectRatio="none" aria-hidden="true">
+                <polyline fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="0,72 60,74 120,95 180,78 240,90 300,100 360,62 420,110"/>
+                <polyline fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="0,90 60,85 120,105 180,95 240,100 300,108 360,84 420,112"/>
+              </svg>
+            </div>
+            <div class="social-chart-labels">
+              <span>8AM</span><span>9AM</span><span>10AM</span><span>11AM</span><span>12PM</span><span>1PM</span><span>2PM</span><span>3PM</span>
+            </div>
+          </article>
+
+          <article class="card" data-card data-keywords="public concern index traffic jam road closure hazard accident high low">
+            <div class="card-title">Public Concern Index</div>
+            <div class="concern-list">
+              <div class="concern-row">
+                <div class="concern-label"><b>Traffic Jam</b><span class="status danger">High</span></div>
+                <div class="progress"><span style="width:88%;background:var(--danger)"></span></div>
+              </div>
+              <div class="concern-row">
+                <div class="concern-label"><b>Road Closure</b><span class="status danger">High</span></div>
+                <div class="progress"><span style="width:76%;background:var(--purple)"></span></div>
+              </div>
+              <div class="concern-row">
+                <div class="concern-label"><b>Hazard</b><span class="status warning">Low</span></div>
+                <div class="progress"><span style="width:18%;background:var(--warning)"></span></div>
+              </div>
+              <div class="concern-row">
+                <div class="concern-label"><b>Accident</b><span class="status warning">Low</span></div>
+                <div class="progress"><span style="width:8%;background:var(--danger)"></span></div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Social media intelligence dashboard.</span>
+          <span>Data as of 09/11/2021 11:10 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-5"></script>
+</body>
+</html>

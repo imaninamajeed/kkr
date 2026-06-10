@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Journey Information Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="journey">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item active" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search origin, destination, route..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>KL entry congestion</b><small>Heavy traffic detected, +9 min delay</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>ETA worsening in 45 min</b><small>Depart now for fastest journey</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Alternative route available</b><small>Shortest + Cheapest: 32 min, RM21.66</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Journey Operator</small></div></div>
+        </div>
+      </header>
+
+      <section class="content journey-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Journey Planner</div>
+            <h1>Journey Information Dashboard</h1>
+            <p class="subtitle">Route travel time, ETA, alternative routes and congestion status for journey decision support.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box" id="origin-filter">Origin<small>Putra Heights, Subang Jaya</small></div>
+            <div class="filter-box" id="dest-filter">Destination<small>KKR Malaysia, Kuala Lumpur</small></div>
+            <button class="button primary" data-action="calculate-route"><span class="button-icon">↗</span>Calculate</button>
+          </div>
+        </div>
+
+        <div class="journey-kpi-grid">
+          <article class="card" data-card data-keywords="route travel time fastest 26 minutes">
+            <div class="card-title">Route Travel Time</div>
+            <div class="kpi-value accent">26 <span>min</span></div>
+            <div class="kpi-row"><span class="status blue">Fastest</span> selected route</div>
+          </article>
+          <article class="card" data-card data-keywords="eta arrival time 11:56">
+            <div class="card-title">ETA</div>
+            <div class="kpi-value success">11:56</div>
+            <div class="kpi-row">arrival estimate</div>
+          </article>
+          <article class="card" data-card data-keywords="alternative routes 2 shortest cheapest">
+            <div class="card-title">Alternative Routes</div>
+            <div class="kpi-value purple">2</div>
+            <div class="kpi-row">shortest / cheapest</div>
+          </article>
+          <article class="card" data-card data-severity="warning" data-keywords="congestion status moderate route-wide condition">
+            <div class="card-title">Congestion Status</div>
+            <div class="kpi-value warning">Moderate</div>
+            <div class="kpi-row">route-wide condition</div>
+          </article>
+          <article class="card" data-card data-keywords="distance 29.2 km fastest route">
+            <div class="card-title">Distance</div>
+            <div class="kpi-value accent">29.2 <span>km</span></div>
+            <div class="kpi-row">fastest route</div>
+          </article>
+          <article class="card" data-card data-keywords="estimated cost rm23.36 toll fuel estimate">
+            <div class="card-title">Estimated Cost</div>
+            <div class="kpi-value success">RM23.36</div>
+            <div class="kpi-row">toll + fuel estimate</div>
+          </article>
+        </div>
+
+        <div class="journey-main-grid">
+          <div class="journey-route-panel">
+            <article class="card" data-card data-keywords="route input origin destination calculate reset depart">
+              <div class="card-title">Route Input</div>
+              <div class="journey-input-field">
+                <span class="journey-input-icon">◉</span>
+                <span class="journey-input-text">Putra Heights, Putra Point Commercial Centre, Subang Jaya</span>
+              </div>
+              <div class="journey-input-connector"></div>
+              <div class="journey-input-field destination">
+                <span class="journey-input-icon">◈</span>
+                <span class="journey-input-text">Bahagian Perancang Jalan, Kementerian Kerja Raya Malaysia</span>
+              </div>
+              <div class="journey-input-actions">
+                <button class="button" data-action="reset-journey">↺ Reset</button>
+                <button class="button" data-action="depart-now">⏱ Depart Now</button>
+                <button class="button primary" data-action="calculate-route">↗ Calculate</button>
+              </div>
+            </article>
+
+            <article class="card journey-route-card" data-card data-keywords="fastest route 26 minutes 29.2 km rm23.36 moderate congestion">
+              <div class="journey-route-head">
+                <span class="badge blue">Fastest</span>
+                <span class="journey-route-time">26 min</span>
+              </div>
+              <div class="journey-route-meta">
+                <div class="journey-route-mini"><b>29.2 km</b><span>Distance</span></div>
+                <div class="journey-route-mini"><b>RM23.36</b><span>Cost</span></div>
+                <div class="journey-route-mini"><b class="warning-text">Moderate</b><span>Congestion</span></div>
+              </div>
+            </article>
+
+            <article class="card journey-route-card" data-card data-keywords="shortest cheapest route 32 minutes 27.1 km rm21.66 light congestion">
+              <div class="journey-route-head">
+                <span><span class="badge">Shortest</span>&nbsp;<span class="badge">Cheapest</span></span>
+                <span class="journey-route-time">32 min</span>
+              </div>
+              <div class="journey-route-meta">
+                <div class="journey-route-mini"><b>27.1 km</b><span>Distance</span></div>
+                <div class="journey-route-mini"><b>RM21.66</b><span>Cost</span></div>
+                <div class="journey-route-mini"><b class="success-text">Light</b><span>Congestion</span></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card journey-map-card" data-card data-keywords="route map subang jaya petaling jaya kuala lumpur shah alam">
+            <div class="tdc-map-toolbar">
+              <div class="map-toggle" aria-label="Journey map controls">
+                <button class="selected" data-map-base="map" aria-pressed="true">Map</button>
+                <button data-map-base="satellite" aria-pressed="false">Satellite</button>
+              </div>
+              <div class="layer-stack">
+                <button class="layer-btn" data-map-action="center" aria-label="Center journey map"><i data-lucide="crosshair"></i></button>
+                <button class="layer-btn is-active" data-journey-layer="route" aria-label="Route overlay" aria-pressed="true"><i data-lucide="route"></i></button>
+              </div>
+            </div>
+            <div class="journey-map">
+              <div id="journey-real-map" class="real-map" aria-label="Live journey route map"></div>
+              <svg class="journey-bg-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="1" y1="19" x2="93" y2="22" stroke="#c8a870" stroke-width="1.4" opacity="0.6"/>
+                <line x1="3" y1="45" x2="88" y2="48" stroke="#b8b860" stroke-width="1.4" opacity="0.55"/>
+                <line x1="12" y1="71" x2="92" y2="75" stroke="#c8a870" stroke-width="1.4" opacity="0.55"/>
+                <line x1="26" y1="26" x2="30" y2="84" stroke="#b8b860" stroke-width="1.1" opacity="0.5"/>
+                <line x1="6" y1="60" x2="40" y2="28" stroke="#c8a870" stroke-width="1.1" opacity="0.5"/>
+                <line x1="60" y1="14" x2="68" y2="90" stroke="#b8b860" stroke-width="1.0" opacity="0.42"/>
+                <line x1="74" y1="32" x2="14" y2="52" stroke="#c8a870" stroke-width="1.0" opacity="0.42"/>
+              </svg>
+
+              <svg class="journey-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <polyline points="22,80 36,67 48,55 58,44 72,24" fill="none" stroke="rgba(15,23,42,0.2)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="22,80 36,67" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
+                <polyline points="36,67 48,55 58,44" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="58,44 72,24" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+
+              <div class="journey-stop jst1" aria-label="Subang interchange"></div>
+              <div class="journey-stop jst2" aria-label="PJ interchange"></div>
+              <div class="journey-stop jst3" aria-label="Sprint–KL entry"></div>
+
+              <div class="journey-pin origin" aria-label="Origin: Putra Heights"><span>A</span></div>
+              <div class="journey-pin destination" aria-label="Destination: KKR Malaysia"><span>B</span></div>
+
+              <div class="journey-label" style="left:14%;top:56%;">Shah Alam</div>
+              <div class="journey-label" style="left:22%;top:72%;">Subang Jaya</div>
+              <div class="journey-label" style="left:42%;top:60%;">Petaling Jaya</div>
+              <div class="journey-label" style="right:10%;top:32%;">Kuala Lumpur</div>
+
+              <div class="journey-map-legend">
+                <span><i class="journey-leg smooth"></i>Smooth</span>
+                <span><i class="journey-leg moderate"></i>Moderate</span>
+                <span><i class="journey-leg heavy"></i>Heavy</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="journey-bottom-grid">
+          <article class="card" data-card data-keywords="congestion segment subang pj kl entry delay smooth moderate heavy">
+            <div class="card-title">Route Congestion Status <span class="badge blue">Live</span></div>
+            <table class="table">
+              <thead>
+                <tr><th>Segment</th><th>Status</th><th>Delay</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Putra Heights → Subang</td>
+                  <td><span class="status success">Smooth</span></td>
+                  <td>+0 min</td>
+                </tr>
+                <tr>
+                  <td>Subang → PJ</td>
+                  <td><span class="status warning">Moderate</span></td>
+                  <td>+4 min</td>
+                </tr>
+                <tr>
+                  <td>PJ → KL</td>
+                  <td><span class="status warning">Moderate</span></td>
+                  <td>+6 min</td>
+                </tr>
+                <tr>
+                  <td>KL Entry</td>
+                  <td><span class="status danger">Heavy</span></td>
+                  <td>+9 min</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-keywords="best departure time eta travel duration windows 15 30 45 60 minutes">
+            <div class="card-title">Best Time to Leave <span class="badge blue">Live</span></div>
+            <div class="eta-recommend">
+              <span class="status success">◉ Leave now</span>
+              <span>26 min to destination · Arrive by <b>11:56 AM</b></span>
+              <span class="eta-recommend-save">↓ 13 min saved vs. peak</span>
+            </div>
+            <div class="chart journey-eta-chart">
+              <div class="bar-wrap"><span class="bar-value">26m</span><div class="bar h-42"></div><div class="x">Now</div></div>
+              <div class="bar-wrap"><span class="bar-value">28m</span><div class="bar success h-48"></div><div class="x">+15m</div></div>
+              <div class="bar-wrap"><span class="bar-value">31m</span><div class="bar amber h-58"></div><div class="x">+30m</div></div>
+              <div class="bar-wrap"><span class="bar-value">39m</span><div class="bar danger h-90"></div><div class="x">+45m ⚠</div></div>
+              <div class="bar-wrap"><span class="bar-value">34m</span><div class="bar warning h-70"></div><div class="x">+60m</div></div>
+            </div>
+            <p class="subtitle" style="margin-top:6px;">Bars show travel time · x-axis = how long you wait before leaving · Traffic peaks at +45 min</p>
+          </article>
+
+          <article class="card" data-card data-keywords="journey recommendation depart now alternative advisory fastest cheapest">
+            <div class="card-title">Journey Recommendation</div>
+            <table class="table">
+              <tbody>
+                <tr>
+                  <td>Recommended Route</td>
+                  <td><b>Fastest</b></td>
+                </tr>
+                <tr>
+                  <td>Departure Advice</td>
+                  <td><span class="status warning">Depart now</span></td>
+                </tr>
+                <tr>
+                  <td>Alternative</td>
+                  <td>Shortest + Cheapest</td>
+                </tr>
+                <tr>
+                  <td>Time Saving</td>
+                  <td><span class="status blue">−6 min faster</span></td>
+                </tr>
+                <tr>
+                  <td>Public Advisory</td>
+                  <td>Expect KL entry delay</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+
+        <footer class="footer">
+          <span>© 2026 Kementerian Kerja Raya Malaysia. Journey information dashboard.</span>
+          <span>Data as of 10/06/2026 11:30 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-5"></script>
+</body>
+</html>

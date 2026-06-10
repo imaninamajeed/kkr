@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Map Service Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="map-service">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item active" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search location, route, origin-destination..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>Heavy congestion detected</b><small>Wangsa Maju → Cheras: +9 min above usual</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Moderate delay on 3 routes</b><small>Damansara, Duta, Syed Putra corridors</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>API health normal</b><small>Google Maps API 99% uptime · last checked 2:38 PM</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Map Analyst</small></div></div>
+        </div>
+      </header>
+
+      <section class="content ms-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Map Service / Google API</div>
+            <h1>Map Service Dashboard</h1>
+            <p class="subtitle">Travel time from Google API, route congestion and origin-destination travel time intelligence.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box">Area<small>Kuala Lumpur / Klang Valley</small></div>
+            <div class="filter-box">API Layer<small>Traffic + Waypoint Marker</small></div>
+            <button class="button primary" data-action="reload-api"><span class="button-icon">↻</span>Reload API</button>
+          </div>
+        </div>
+
+        <!-- KPI row -->
+        <div class="ms-kpi-grid">
+          <article class="card" data-card data-keywords="google api travel time 17 min damansara seputeh selected route">
+            <div class="card-title">API Travel Time</div>
+            <div class="kpi-value accent">17 <span>min</span></div>
+            <div class="kpi-row"><span class="status blue">Selected route</span> Damansara → Seputeh</div>
+          </article>
+          <article class="card" data-card data-severity="warning" data-keywords="route congestion moderate 2 min more than usual">
+            <div class="card-title">Route Congestion</div>
+            <div class="kpi-value warning">Moderate</div>
+            <div class="kpi-row">+2 min above usual</div>
+          </article>
+          <article class="card" data-card data-severity="danger" data-keywords="od travel time 26 min worst route wangsa maju cheras">
+            <div class="card-title">O-D Travel Time</div>
+            <div class="kpi-value danger">26 <span>min</span></div>
+            <div class="kpi-row"><span class="status danger">Worst route</span> Wangsa Maju → Cheras</div>
+          </article>
+          <article class="card" data-card data-keywords="routes monitored 48 live google routes">
+            <div class="card-title">Routes Monitored</div>
+            <div class="kpi-value accent">48</div>
+            <div class="kpi-row">live Google routes</div>
+          </article>
+          <article class="card" data-card data-severity="warning" data-keywords="average delay 4 min network">
+            <div class="card-title">Average Delay</div>
+            <div class="kpi-value warning">+4 <span>min</span></div>
+            <div class="kpi-row">current network delay</div>
+          </article>
+          <article class="card" data-card data-keywords="api health 99 percent normal service availability">
+            <div class="card-title">API Health</div>
+            <div class="kpi-value success">99<span>%</span></div>
+            <div class="kpi-row"><span class="status success">Normal</span> service availability</div>
+          </article>
+        </div>
+
+        <!-- Main dashboard -->
+        <div class="ms-main-grid">
+
+          <!-- Map -->
+          <article class="card ms-map-card" data-card data-keywords="map route congestion klang valley kuala lumpur damansara cheras">
+            <div class="tdc-map-toolbar">
+              <div class="map-toggle" aria-label="Map Service map controls">
+                <button class="selected" data-map-base="map" aria-pressed="true">Map</button>
+                <button data-map-base="satellite" aria-pressed="false">Satellite</button>
+              </div>
+              <div class="layer-stack">
+                <button class="layer-btn" data-map-action="center" aria-label="Center map"><i data-lucide="crosshair"></i></button>
+                <button class="layer-btn is-active" data-ms-layer="route" aria-label="Route overlay" aria-pressed="true"><i data-lucide="route"></i></button>
+                <button class="layer-btn is-active" data-ms-layer="clusters" aria-label="Congestion clusters" aria-pressed="true"><i data-lucide="layers"></i></button>
+              </div>
+            </div>
+
+            <div class="ms-map">
+              <div id="map-service-real-map" class="real-map" aria-label="Live route map from Google API"></div>
+
+              <!-- Decorative road background -->
+              <svg class="ms-bg-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="0" y1="30" x2="100" y2="24" stroke="rgba(15,23,42,0.07)" stroke-width="2.5"/>
+                <line x1="0" y1="55" x2="100" y2="62" stroke="rgba(15,23,42,0.07)" stroke-width="2.5"/>
+                <line x1="0" y1="78" x2="100" y2="84" stroke="rgba(15,23,42,0.07)" stroke-width="2"/>
+                <line x1="22" y1="0" x2="30" y2="100" stroke="rgba(15,23,42,0.06)" stroke-width="2"/>
+                <line x1="52" y1="0" x2="58" y2="100" stroke="rgba(15,23,42,0.06)" stroke-width="2"/>
+                <line x1="78" y1="0" x2="82" y2="100" stroke="rgba(15,23,42,0.06)" stroke-width="2"/>
+              </svg>
+
+              <!-- Route overlay SVG -->
+              <svg class="ms-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <!-- shadow -->
+                <polyline points="28,21 36,35 44,50 54,63 63,77" fill="none" stroke="rgba(15,23,42,0.18)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- main blue route: Damansara → Seputeh -->
+                <polyline points="28,21 36,35 44,50 54,63 63,77" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- alt red route -->
+                <polyline points="28,21 44,26 64,42 63,77" fill="none" stroke="rgba(239,68,68,0.75)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3,3"/>
+              </svg>
+
+              <!-- Stops along main route -->
+              <div class="ms-stop" style="left:35%;top:33%"></div>
+              <div class="ms-stop" style="left:43%;top:48%"></div>
+              <div class="ms-stop" style="left:53%;top:61%"></div>
+
+              <!-- Origin / Destination pins -->
+              <div class="journey-pin origin" style="left:24%;top:17%"><span>A</span></div>
+              <div class="journey-pin destination" style="left:60%;top:73%"><span>B</span></div>
+
+              <!-- Congestion cluster bubbles -->
+              <div class="ms-cluster ms-cluster-danger" style="left:13%;top:50%">90</div>
+              <div class="ms-cluster ms-cluster-amber" style="left:51%;top:7%">19</div>
+              <div class="ms-cluster ms-cluster-amber" style="left:71%;top:13%">22</div>
+              <div class="ms-cluster ms-cluster-success" style="left:65%;top:39%">17</div>
+              <div class="ms-cluster ms-cluster-success" style="left:83%;top:55%">5</div>
+              <div class="ms-cluster ms-cluster-danger" style="left:8%;top:66%">120</div>
+
+              <!-- Area labels -->
+              <div class="ms-map-label" style="left:36%;top:47%">Kuala Lumpur</div>
+              <div class="ms-map-label" style="left:60%;top:24%">Bukit Bintang</div>
+              <div class="ms-map-label" style="left:18%;top:30%">Damansara</div>
+            </div>
+          </article>
+
+          <!-- Side panel -->
+          <div class="ms-side-panel">
+
+            <article class="card" data-card data-keywords="areas routes select filter area">
+              <div class="card-title">Areas &amp; Routes</div>
+              <div class="ms-area-row">
+                <select class="ms-select" aria-label="Filter by area">
+                  <option>All Areas</option>
+                  <option>Kuala Lumpur</option>
+                  <option>Damansara</option>
+                  <option>Cheras</option>
+                  <option>Wangsa Maju</option>
+                  <option>Gombak</option>
+                </select>
+              </div>
+              <div class="ms-area-actions">
+                <button class="button" data-action="ms-select-all">✓ Select All</button>
+                <button class="button" data-action="ms-unselect">✕ Unselect</button>
+                <button class="button primary" data-action="reload-api">↻ Reload</button>
+              </div>
+              <div class="ms-selected-count">0 Selected</div>
+            </article>
+
+            <article class="card" data-card data-keywords="live routes google api congestion travel time route list">
+              <div class="card-title">Live Routes <span class="badge blue">Google API</span></div>
+              <div class="route-feed">
+
+                <div class="route-card-ms heavy">
+                  <div class="rc-header">
+                    <span class="rc-timestamp">09 Nov 21 · 2:30 PM</span>
+                    <span class="status danger">Heavy</span>
+                  </div>
+                  <div class="rc-name">Wangsa Maju → Jalan Cheras</div>
+                  <div class="rc-meta">12.2 km · 9 min above usual</div>
+                  <div class="rc-time">26<span>min</span></div>
+                </div>
+
+                <div class="route-card-ms moderate">
+                  <div class="rc-header">
+                    <span class="rc-timestamp">09 Nov 21 · 2:38 PM</span>
+                    <span class="status warning">Moderate</span>
+                  </div>
+                  <div class="rc-name">Damansara Heights → Bukit Seputeh</div>
+                  <div class="rc-meta">10.3 km · 2 min above usual</div>
+                  <div class="rc-time">17<span>min</span></div>
+                </div>
+
+                <div class="route-card-ms smooth">
+                  <div class="rc-header">
+                    <span class="rc-timestamp">09 Nov 21 · 2:30 PM</span>
+                    <span class="status success">Smooth</span>
+                  </div>
+                  <div class="rc-name">Bukit Damansara → Jalan Duta</div>
+                  <div class="rc-meta">2.7 km · normal travel time</div>
+                  <div class="rc-time">4<span>min</span></div>
+                </div>
+
+                <div class="route-card-ms moderate">
+                  <div class="rc-header">
+                    <span class="rc-timestamp">09 Nov 21 · 2:30 PM</span>
+                    <span class="status warning">Moderate</span>
+                  </div>
+                  <div class="rc-name">Taman Duta → Jalan Syed Putra</div>
+                  <div class="rc-meta">3.7 km · 1 min above usual</div>
+                  <div class="rc-time">6<span>min</span></div>
+                </div>
+
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Bottom grid -->
+        <div class="ms-bottom-grid">
+
+          <article class="card" data-card data-keywords="od travel time matrix origin destination wangsa maju cheras damansara hulu langat gombak">
+            <div class="card-title">O-D Travel Time Matrix</div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Origin</th>
+                  <th>Destination</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Wangsa Maju</td>
+                  <td>Jln Cheras</td>
+                  <td><b>26 min</b></td>
+                  <td><span class="status danger">Heavy</span></td>
+                </tr>
+                <tr>
+                  <td>Damansara Heights</td>
+                  <td>Bukit Seputeh</td>
+                  <td><b>17 min</b></td>
+                  <td><span class="status warning">Moderate</span></td>
+                </tr>
+                <tr>
+                  <td>Hulu Langat</td>
+                  <td>Jalan Duta</td>
+                  <td><b>4 min</b></td>
+                  <td><span class="status success">Smooth</span></td>
+                </tr>
+                <tr>
+                  <td>Gombak</td>
+                  <td>Jln Syed Putra</td>
+                  <td><b>6 min</b></td>
+                  <td><span class="status warning">Moderate</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-keywords="route congestion heatmap time of day intensity">
+            <div class="card-title">Route Congestion Heatmap</div>
+            <div class="ms-heatmap" id="ms-heatmap" aria-label="Congestion heatmap by route and time"></div>
+            <div class="ms-heatmap-xaxis" id="ms-heatmap-xaxis" aria-hidden="true"></div>
+          </article>
+
+          <article class="card" data-card data-keywords="travel time trend 8am 10am 12pm 2pm 4pm 6pm hourly bar chart">
+            <div class="card-title">Travel Time Trend</div>
+            <div class="chart ms-time-chart">
+              <div class="bar-wrap"><span class="bar-value">17m</span><div class="bar success h-42"></div><div class="x">8AM</div></div>
+              <div class="bar-wrap"><span class="bar-value">21m</span><div class="bar amber h-58"></div><div class="x">10AM</div></div>
+              <div class="bar-wrap"><span class="bar-value">25m</span><div class="bar warning h-72"></div><div class="x">12PM</div></div>
+              <div class="bar-wrap"><span class="bar-value">34m</span><div class="bar danger h-94"></div><div class="x">2PM</div></div>
+              <div class="bar-wrap"><span class="bar-value">29m</span><div class="bar warning h-82"></div><div class="x">4PM</div></div>
+              <div class="bar-wrap"><span class="bar-value">23m</span><div class="bar amber h-68"></div><div class="x">6PM</div></div>
+            </div>
+            <p class="subtitle" style="margin-top:6px;">Average travel time (min) by hour · Peak congestion at 2 PM</p>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Map service dashboard.</span>
+          <span>Google API layer updated 09/11/2021 02:38 PM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-6"></script>
+  <script>
+    // Heatmap generation
+    (function () {
+      const hm = document.getElementById("ms-heatmap");
+      const ax = document.getElementById("ms-heatmap-xaxis");
+      if (!hm) return;
+      const hours = ["7","8","9","10","11","12","1","2","3","4","5","6","7","8","9","10"];
+      let out = "";
+      for (let r = 0; r < 7; r++) {
+        out += '<div class="ms-hm-label">R' + (r + 1) + "</div>";
+        for (let c = 0; c < 16; c++) {
+          const v = (r * 13 + c * 7) % 100;
+          const cls = v > 78 ? "d" : v > 58 ? "r" : v > 34 ? "o" : "";
+          out += '<div class="ms-hm-cell' + (cls ? " " + cls : "") + '"></div>';
+        }
+      }
+      hm.innerHTML = out;
+      if (ax) ax.innerHTML = '<div></div>' + hours.map(h => '<div>' + h + '</div>').join("");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Bus Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="bus">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item active" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search bus route, stop, terminal..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>Route 740 running late</b><small>+11 min delay · Klang - Kuala Selangor</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Route 451 CBD impact</b><small>Heavy traffic affecting +9 min on Hab Lebuh Pudu</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Route 710 on schedule</b><small>BD664 next arrival in 6 min</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Bus Operator</small></div></div>
+        </div>
+      </header>
+
+      <section class="content bus-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Public Transport Operations</div>
+            <h1>Bus Dashboard</h1>
+            <p class="subtitle">Bus ETA, route delay, schedule adherence and service reliability for Klang Valley bus operations.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box">Selected Route<small>710 Klang — Hab Pasar Seni</small></div>
+            <div class="filter-box">Direction<small>Inbound / Outbound</small></div>
+            <button class="button primary" data-action="refresh-eta"><span class="button-icon">↻</span>Refresh ETA</button>
+          </div>
+        </div>
+
+        <!-- KPI row -->
+        <div class="bus-kpi-grid">
+          <article class="card" data-card data-keywords="bus eta 6 min next arrival bd664">
+            <div class="card-title">Bus ETA</div>
+            <div class="kpi-value accent">6 <span>min</span></div>
+            <div class="kpi-row"><span class="status blue">Next arrival</span> BD664</div>
+          </article>
+          <article class="card" data-card data-severity="warning" data-keywords="route delay 4 min average corridor">
+            <div class="card-title">Route Delay</div>
+            <div class="kpi-value warning">+4 <span>min</span></div>
+            <div class="kpi-row">average corridor delay</div>
+          </article>
+          <article class="card" data-card data-keywords="schedule adherence 91 percent on schedule">
+            <div class="card-title">Schedule Adherence</div>
+            <div class="kpi-value success">91<span>%</span></div>
+            <div class="kpi-row"><span class="status success">On schedule</span></div>
+          </article>
+          <article class="card" data-card data-keywords="service reliability 96 percent trip completion rate">
+            <div class="card-title">Service Reliability</div>
+            <div class="kpi-value success">96<span>%</span></div>
+            <div class="kpi-row">trip completion rate</div>
+          </article>
+          <article class="card" data-card data-keywords="active buses 38 currently tracked">
+            <div class="card-title">Active Buses</div>
+            <div class="kpi-value accent">38</div>
+            <div class="kpi-row">currently tracked</div>
+          </article>
+          <article class="card" data-card data-severity="danger" data-keywords="affected stops 5 delayed arrival points">
+            <div class="card-title">Affected Stops</div>
+            <div class="kpi-value danger">5</div>
+            <div class="kpi-row">delayed arrival points</div>
+          </article>
+        </div>
+
+        <!-- Main grid -->
+        <div class="bus-main-grid">
+
+          <!-- Route list -->
+          <article class="card" data-card data-keywords="klang valley bus services routes 710 104 105 740 120 451 107">
+            <div class="card-title">Klang Valley Bus Services <span class="badge blue">7 routes</span></div>
+            <div class="bus-route-list">
+
+              <div class="bus-route-item active" data-action="select-bus-route" data-route="710">
+                <div class="bus-no-badge">710</div>
+                <div>
+                  <b>710 Klang — Hab Pasar Seni, KL</b>
+                  <small>Inbound active · 6 stops monitored</small>
+                </div>
+                <span class="bus-eta">ETA 6m</span>
+              </div>
+
+              <div class="bus-route-item" data-action="select-bus-route" data-route="104">
+                <div class="bus-no-badge">104</div>
+                <div>
+                  <b>104 Hab Bas Kipark — Kota Raya</b>
+                  <small>Normal route speed</small>
+                </div>
+                <span class="bus-eta">ETA 9m</span>
+              </div>
+
+              <div class="bus-route-item" data-action="select-bus-route" data-route="105">
+                <div class="bus-no-badge">105</div>
+                <div>
+                  <b>105 Kuala Selangor — Bestari Jaya</b>
+                  <small>Moderate route delay</small>
+                </div>
+                <span class="bus-eta warning">ETA 14m</span>
+              </div>
+
+              <div class="bus-route-item" data-action="select-bus-route" data-route="740">
+                <div class="bus-no-badge">740</div>
+                <div>
+                  <b>740 Klang — Kapar — Kuala Selangor</b>
+                  <small>One vehicle delayed</small>
+                </div>
+                <span class="bus-eta danger">ETA 21m</span>
+              </div>
+
+              <div class="bus-route-item" data-action="select-bus-route" data-route="120">
+                <div class="bus-no-badge">120</div>
+                <div>
+                  <b>120 Perumahan Awam Jinjang Utara — Kota Raya</b>
+                  <small>On schedule</small>
+                </div>
+                <span class="bus-eta">ETA 8m</span>
+              </div>
+
+              <div class="bus-route-item" data-action="select-bus-route" data-route="451">
+                <div class="bus-no-badge">451</div>
+                <div>
+                  <b>451 Bandar Kajang — Hab Lebuh Pudu</b>
+                  <small>Heavy CBD traffic impact</small>
+                </div>
+                <span class="bus-eta danger">ETA 25m</span>
+              </div>
+
+              <div class="bus-route-item" data-action="select-bus-route" data-route="107">
+                <div class="bus-no-badge">107</div>
+                <div>
+                  <b>107 Selangor Omnibus Station — Kota Raya</b>
+                  <small>Reliable service</small>
+                </div>
+                <span class="bus-eta">ETA 11m</span>
+              </div>
+
+            </div>
+          </article>
+
+          <!-- Map -->
+          <article class="card bus-map-card" data-card data-keywords="bus map route 710 klang kuala lumpur stops vehicles tracking">
+            <div class="tdc-map-toolbar">
+              <div class="map-toggle" aria-label="Bus map controls">
+                <button class="selected" data-map-base="map" aria-pressed="true">Map</button>
+                <button data-map-base="satellite" aria-pressed="false">Satellite</button>
+              </div>
+              <div class="layer-stack">
+                <button class="layer-btn" data-map-action="center" aria-label="Center bus map"><i data-lucide="crosshair"></i></button>
+                <button class="layer-btn is-active" data-bus-layer="route" aria-label="Route overlay" aria-pressed="true"><i data-lucide="route"></i></button>
+                <button class="layer-btn is-active" data-bus-layer="vehicles" aria-label="Bus vehicles" aria-pressed="true"><i data-lucide="bus"></i></button>
+              </div>
+            </div>
+
+            <div class="bus-map">
+              <div id="bus-real-map" class="real-map" aria-label="Live bus tracking map"></div>
+
+              <!-- Background road grid -->
+              <svg class="bus-bg-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="0" y1="18" x2="100" y2="12" stroke="rgba(234,161,132,0.5)" stroke-width="3"/>
+                <line x1="0" y1="43" x2="100" y2="48" stroke="rgba(245,209,125,0.5)" stroke-width="3"/>
+                <line x1="0" y1="72" x2="100" y2="78" stroke="rgba(234,161,132,0.45)" stroke-width="2.5"/>
+                <line x1="20" y1="0" x2="28" y2="100" stroke="rgba(243,194,120,0.4)" stroke-width="2"/>
+                <line x1="55" y1="0" x2="60" y2="100" stroke="rgba(234,161,132,0.4)" stroke-width="2"/>
+              </svg>
+
+              <!-- Klang River (decorative) -->
+              <div class="bus-river" aria-hidden="true"></div>
+
+              <!-- Bus route SVG overlay -->
+              <svg class="bus-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <!-- shadow -->
+                <polyline points="14,78 26,66 40,54 54,42 68,30 84,18" fill="none" stroke="rgba(15,23,42,0.15)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- main route line: Klang → Hab Pasar Seni -->
+                <polyline points="14,78 26,66 40,54 54,42 68,30 84,18" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- branch line at Klang (yellow - inbound branch) -->
+                <polyline points="14,78 10,62 16,50" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3" opacity="0.85"/>
+              </svg>
+
+              <!-- Bus stops -->
+              <div class="bus-stop-marker" style="left:14%;top:77%"></div>
+              <div class="bus-stop-marker" style="left:27%;top:65%"></div>
+              <div class="bus-stop-marker" style="left:40%;top:53%"></div>
+              <div class="bus-stop-marker" style="left:54%;top:41%"></div>
+              <div class="bus-stop-marker" style="left:68%;top:29%"></div>
+
+              <!-- Bus vehicles -->
+              <div class="bus-vehicle" style="left:18%;top:74%">
+                <i data-lucide="bus" style="width:13px;height:13px"></i> BD664
+              </div>
+              <div class="bus-vehicle" style="left:35%;top:58%">
+                <i data-lucide="bus" style="width:13px;height:13px"></i> BD580
+              </div>
+              <div class="bus-vehicle late" style="left:50%;top:45%">
+                <i data-lucide="bus" style="width:13px;height:13px"></i> BD714
+              </div>
+              <div class="bus-vehicle" style="left:79%;top:21%">
+                <i data-lucide="bus" style="width:13px;height:13px"></i> KL110
+              </div>
+
+              <!-- Stop labels -->
+              <div class="bus-map-chip" style="left:20%;top:68%">Hentian Klang</div>
+              <div class="bus-map-chip" style="left:46%;top:36%">Mentari Court</div>
+              <div class="bus-map-chip" style="left:80%;top:27%">Hab Pasar Seni</div>
+
+              <!-- Area labels -->
+              <div class="bus-area-label" style="left:10%;top:55%">Klang</div>
+              <div class="bus-area-label" style="left:44%;top:62%">Kuala Lumpur</div>
+              <div class="bus-area-label" style="left:64%;top:42%">Chow Kit</div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Bottom grid -->
+        <div class="bus-bottom-grid">
+
+          <article class="card" data-card data-keywords="route stop sequence timeline bd664 bd581 bd614 pj605 kl110 eta schedule">
+            <div class="card-title">Route Stop Sequence <span class="badge">Route 710</span></div>
+            <div class="stop-timeline">
+              <div class="timeline-row active">
+                <b>BD664 — Hentian Klang (POS) B</b>
+                <small>ETA 6 min · scheduled 11:48</small>
+              </div>
+              <div class="timeline-row">
+                <b>BD581 — Kompleks MAIS Klang</b>
+                <small>ETA 9 min · delay +2 min</small>
+              </div>
+              <div class="timeline-row">
+                <b>BD614 — Bukit Kuda</b>
+                <small>ETA 13 min · delay +3 min</small>
+              </div>
+              <div class="timeline-row">
+                <b>PJ605 — Mentari Court 2</b>
+                <small>ETA 31 min · heavy traffic</small>
+              </div>
+              <div class="timeline-row">
+                <b>KL110 — Hab Pasar Seni</b>
+                <small>ETA 52 min · terminal arrival</small>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-card data-keywords="schedule adherence route 710 104 740 451 on-time delay status">
+            <div class="card-title">Schedule Adherence</div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>On-Time</th>
+                  <th>Delay</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>710</b></td>
+                  <td>91%</td>
+                  <td>+4m</td>
+                  <td><span class="status success">Good</span></td>
+                </tr>
+                <tr>
+                  <td><b>104</b></td>
+                  <td>88%</td>
+                  <td>+5m</td>
+                  <td><span class="status warning">Watch</span></td>
+                </tr>
+                <tr>
+                  <td><b>740</b></td>
+                  <td>74%</td>
+                  <td>+11m</td>
+                  <td><span class="status danger">Late</span></td>
+                </tr>
+                <tr>
+                  <td><b>451</b></td>
+                  <td>79%</td>
+                  <td>+9m</td>
+                  <td><span class="status warning">Watch</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-keywords="service reliability trend weekly mon tue wed thu fri sat bar chart">
+            <div class="card-title">Service Reliability Trend</div>
+            <div class="chart bus-reliability-chart">
+              <div class="bar-wrap"><span class="bar-value">78%</span><div class="bar success h-78"></div><div class="x">Mon</div></div>
+              <div class="bar-wrap"><span class="bar-value">86%</span><div class="bar success h-88"></div><div class="x">Tue</div></div>
+              <div class="bar-wrap"><span class="bar-value">68%</span><div class="bar amber h-68"></div><div class="x">Wed</div></div>
+              <div class="bar-wrap"><span class="bar-value">91%</span><div class="bar success h-90"></div><div class="x">Thu</div></div>
+              <div class="bar-wrap"><span class="bar-value">72%</span><div class="bar warning h-72"></div><div class="x">Fri</div></div>
+              <div class="bar-wrap"><span class="bar-value">84%</span><div class="bar success h-82"></div><div class="x">Sat</div></div>
+            </div>
+            <p class="subtitle" style="margin-top:6px;">Trip completion rate by day · Target ≥ 80%</p>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Bus dashboard.</span>
+          <span>Bus feed updated 07/12/2021 11:41 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-8"></script>
+</body>
+</html>

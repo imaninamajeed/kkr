@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Predictive Congestion &amp; Traffic Dispersion Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="predictive">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item active" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search corridor, incident, prediction zone..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>Congestion forming on Jalan Tun Razak</b><small>82% probability · Formation in 18 min</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Federal Highway spillback detected</b><small>Dispersion to PJ expected in 26 min</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>AI model confidence 91%</b><small>4 corridors monitored · 6 inputs active</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>AI Analyst</small></div></div>
+        </div>
+      </header>
+
+      <section class="content pred-content" data-keywords="predictive congestion traffic dispersion ai forecast corridor incident video analytics speed history crowdsourced">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">AI Traffic Prediction</div>
+            <h1>Predictive Congestion &amp; Traffic Dispersion</h1>
+            <div class="subtitle">Forecast congestion formation and dispersion patterns using AI models fed by video analytics, traffic count, speed, historical data, incidents and crowdsourced signals.</div>
+          </div>
+          <div class="filters">
+            <div class="filter-box">
+              Prediction Horizon
+              <small>Next 30 / 60 / 120 minutes</small>
+            </div>
+            <div class="filter-box">
+              Model Inputs
+              <small>Video + Count + Speed + Incident</small>
+            </div>
+            <button class="button primary" data-action="run-forecast">Run Forecast</button>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="pred-kpi-grid">
+          <article class="card" data-card data-keywords="congestion risk 82% high formation probability">
+            <div class="card-title">Congestion Risk</div>
+            <div class="kpi-value danger">82%</div>
+            <div class="kpi-row"><span class="badge red">High</span> formation probability</div>
+          </article>
+          <article class="card" data-card data-keywords="prediction confidence 91% ai model">
+            <div class="card-title">Prediction Confidence</div>
+            <div class="kpi-value accent">91%</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">AI model confidence</div>
+          </article>
+          <article class="card" data-card data-keywords="dispersion time 42 minutes estimated recovery">
+            <div class="card-title">Dispersion Time</div>
+            <div class="kpi-value warning">42 min</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">estimated recovery</div>
+          </article>
+          <article class="card" data-card data-keywords="affected corridors 7 traffic spread">
+            <div class="card-title">Affected Corridors</div>
+            <div class="kpi-value" style="color:var(--purple)">7</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">linked traffic spread</div>
+          </article>
+          <article class="card" data-card data-keywords="incident impact 18% delay growth forecast">
+            <div class="card-title">Incident Impact</div>
+            <div class="kpi-value danger">+18%</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">delay growth forecast</div>
+          </article>
+          <article class="card" data-card data-keywords="crowd signals 124 public reports detected">
+            <div class="card-title">Crowd Signals</div>
+            <div class="kpi-value accent">124</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">public reports detected</div>
+          </article>
+        </div>
+
+        <!-- Main Grid: Map + Side Panel -->
+        <div class="pred-main-grid">
+
+          <!-- Prediction Map Card -->
+          <article class="card pred-map-card" data-card data-keywords="prediction map congestion formation dispersion heat sensor incident">
+            <!-- Leaflet map -->
+            <div id="predictive-real-map" style="position:absolute;inset:0;z-index:1"></div>
+
+            <!-- Road overlays (on top of Leaflet) -->
+            <div class="pred-road smooth"   style="left:2%;right:6%;top:20%;transform:rotate(-7deg)"></div>
+            <div class="pred-road heavy"    style="left:4%;right:8%;top:43%;transform:rotate(4deg)"></div>
+            <div class="pred-road"          style="left:5%;right:4%;top:70%;transform:rotate(-12deg);background:var(--muted-foreground);opacity:.4"></div>
+            <div class="pred-road moderate" style="left:20%;right:18%;top:35%;transform:rotate(25deg)"></div>
+            <div class="pred-road danger"   style="left:8%;right:36%;top:58%;transform:rotate(-32deg)"></div>
+            <div class="pred-road smooth"   style="left:43%;right:7%;top:58%;transform:rotate(36deg)"></div>
+
+            <!-- Heat blobs (togglable) -->
+            <div class="pred-heat formation"   style="left:52%;top:30%;width:160px;height:120px"></div>
+            <div class="pred-heat growth"      style="left:29%;top:49%;width:140px;height:110px"></div>
+            <div class="pred-heat dispersion-z" style="left:68%;top:52%;width:180px;height:140px"></div>
+            <div class="pred-heat clear"       style="left:18%;top:22%;width:120px;height:100px"></div>
+            <div class="pred-heat buildup"     style="left:44%;top:13%;width:130px;height:105px"></div>
+
+            <!-- Dispersion rings (togglable) -->
+            <div class="pred-dispersion-ring" style="left:46%;top:24%;width:30%;height:36%;transform:rotate(-8deg)"></div>
+            <div class="pred-dispersion-ring" style="left:22%;top:44%;width:28%;height:34%;transform:rotate(12deg)"></div>
+
+            <!-- Directional arrows -->
+            <div class="pred-arrow" style="left:63%;top:36%;transform:rotate(25deg)">→</div>
+            <div class="pred-arrow" style="left:54%;top:45%;transform:rotate(-20deg)">→</div>
+            <div class="pred-arrow" style="left:42%;top:57%;transform:rotate(120deg)">→</div>
+
+            <!-- Sensor markers -->
+            <div class="pred-sensor" style="left:41%;top:23%" title="Video Analytics">⊞</div>
+            <div class="pred-sensor" style="left:53%;top:42%" title="Traffic Count">◈</div>
+            <div class="pred-sensor" style="left:29%;top:54%" title="Speed Sensor">↯</div>
+            <div class="pred-sensor" style="left:72%;top:38%" title="Crowdsourced">◉</div>
+
+            <!-- Incident labels -->
+            <div class="pred-incident" style="left:54%;top:27%">⚠ Incident + Speed Drop</div>
+            <div class="pred-incident" style="left:32%;top:46%">Queue Growth</div>
+
+            <!-- Floating layer legend -->
+            <div class="pred-map-legend card">
+              <div class="card-title" style="margin-bottom:0;font-size:13px">Prediction Layers</div>
+              <div class="pred-legend-items">
+                <span class="pred-legend-item"><span class="pred-legend-dot" style="background:#ef4444"></span>Formation</span>
+                <span class="pred-legend-item"><span class="pred-legend-dot" style="background:#f97316"></span>Growth</span>
+                <span class="pred-legend-item"><span class="pred-legend-dot" style="background:#3b82f6"></span>Dispersion</span>
+                <span class="pred-legend-item"><span class="pred-legend-dot" style="background:#fff;border:1px solid var(--border)"></span>Sensor</span>
+              </div>
+            </div>
+
+            <!-- Map controls -->
+            <div class="map-controls">
+              <button class="map-btn is-active" data-map-action="layer" data-pred-layer="heatmap" aria-label="Heat map" aria-pressed="true">Heat</button>
+              <button class="map-btn is-active" data-map-action="layer" data-pred-layer="dispersion" aria-label="Dispersion rings" aria-pressed="true">Dispersion</button>
+              <button class="map-btn" data-map-action="center" aria-label="Center map">⊹ Center</button>
+            </div>
+          </article>
+
+          <!-- Side Panel -->
+          <div class="pred-side-grid">
+
+            <!-- Forecast Queue -->
+            <article class="card" data-card data-keywords="forecast queue congestion corridors tun razak federal highway kuching mrr2 probability">
+              <div class="card-title">
+                Forecast Queue
+                <span class="badge red">4 at risk</span>
+              </div>
+              <div class="pred-forecast-list">
+                <div class="pred-forecast">
+                  <div class="pred-forecast-top">
+                    <span>Jalan Tun Razak</span>
+                    <span class="pred-forecast-prob danger">82%</span>
+                  </div>
+                  <div class="progress"><span style="width:82%;background:var(--danger)"></span></div>
+                  <small>Congestion forming in 18 min · Speed dropping</small>
+                </div>
+                <div class="pred-forecast">
+                  <div class="pred-forecast-top">
+                    <span>Federal Highway</span>
+                    <span class="pred-forecast-prob warning">68%</span>
+                  </div>
+                  <div class="progress"><span style="width:68%;background:var(--amber)"></span></div>
+                  <small>Likely spillback to feeder roads</small>
+                </div>
+                <div class="pred-forecast">
+                  <div class="pred-forecast-top">
+                    <span>Jalan Kuching</span>
+                    <span class="pred-forecast-prob warning">61%</span>
+                  </div>
+                  <div class="progress"><span style="width:61%;background:#fb923c"></span></div>
+                  <small>Queue growth after speed drop detected</small>
+                </div>
+                <div class="pred-forecast">
+                  <div class="pred-forecast-top">
+                    <span>MRR2</span>
+                    <span class="pred-forecast-prob accent">44%</span>
+                  </div>
+                  <div class="progress"><span style="width:44%;background:var(--accent)"></span></div>
+                  <small>Low-to-moderate spread risk</small>
+                </div>
+              </div>
+            </article>
+
+            <!-- AI Model Inputs -->
+            <article class="card" data-card data-keywords="ai model inputs video analytics traffic count speed historical pattern incident crowdsourced">
+              <div class="card-title">
+                AI Model Inputs
+                <span class="badge green">6 Active</span>
+              </div>
+              <div class="pred-input-grid">
+                <div class="pred-input-card">
+                  <b>Video Analytics</b>
+                  <small>Vehicle count, queue, density</small>
+                </div>
+                <div class="pred-input-card">
+                  <b>Traffic Count</b>
+                  <small>Volume, class, occupancy</small>
+                </div>
+                <div class="pred-input-card">
+                  <b>Speed Data</b>
+                  <small>Speed drop and reliability index</small>
+                </div>
+                <div class="pred-input-card">
+                  <b>Historical Pattern</b>
+                  <small>Peak, trend, recurrence</small>
+                </div>
+                <div class="pred-input-card">
+                  <b>Incident Data</b>
+                  <small>Crash, closure, hazard</small>
+                </div>
+                <div class="pred-input-card">
+                  <b>Crowdsourced</b>
+                  <small>Social media and public reports</small>
+                </div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Bottom Grid -->
+        <div class="pred-bottom-grid">
+
+          <!-- Congestion Formation Timeline -->
+          <article class="card" data-card data-keywords="congestion formation timeline forecast high baseline prediction trend 30 60 90 120 minutes">
+            <div class="card-title">
+              Congestion Formation Timeline
+              <span class="badge">Next 120 min</span>
+            </div>
+            <div class="pred-linechart">
+              <svg viewBox="0 0 420 180" preserveAspectRatio="none">
+                <!-- Baseline (green) -->
+                <polyline fill="none" stroke="#4ade80" stroke-width="3" stroke-dasharray="6 3" points="0,128 60,126 120,118 180,110 240,106 300,98 360,92 420,84"/>
+                <!-- Current trend (blue) -->
+                <polyline fill="none" stroke="#2563eb" stroke-width="3.5" points="0,130 60,120 120,96 180,75 240,52 300,43 360,31 420,28"/>
+                <!-- Forecast high (red) -->
+                <polyline fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="8 3" points="0,160 60,150 120,132 180,102 240,65 300,38 360,26 420,18"/>
+              </svg>
+            </div>
+            <div class="pred-chart-legend">
+              <span class="pred-chart-legend-item"><span class="pred-chart-legend-line" style="background:#2563eb"></span>Current trend</span>
+              <span class="pred-chart-legend-item"><span class="pred-chart-legend-line" style="background:#ef4444"></span>Forecast high</span>
+              <span class="pred-chart-legend-item"><span class="pred-chart-legend-line" style="background:#4ade80"></span>Baseline</span>
+            </div>
+          </article>
+
+          <!-- Traffic Dispersion Pattern -->
+          <article class="card" data-card data-keywords="traffic dispersion pattern spread source corridor eta risk klcc ampang petaling jaya sentul gombak">
+            <div class="card-title">Traffic Dispersion Pattern</div>
+            <table class="pred-table">
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th>Spreads To</th>
+                  <th>ETA</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Tun Razak</td>
+                  <td>KLCC / Ampang</td>
+                  <td>18 min</td>
+                  <td><span class="badge red">High</span></td>
+                </tr>
+                <tr>
+                  <td>Federal Hwy</td>
+                  <td>Petaling Jaya</td>
+                  <td>26 min</td>
+                  <td><span class="badge orange">Med</span></td>
+                </tr>
+                <tr>
+                  <td>Jalan Kuching</td>
+                  <td>Sentul</td>
+                  <td>34 min</td>
+                  <td><span class="badge orange">Med</span></td>
+                </tr>
+                <tr>
+                  <td>MRR2</td>
+                  <td>Gombak</td>
+                  <td>44 min</td>
+                  <td><span class="badge blue">Low</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <!-- Mitigation Scenario -->
+          <article class="card" data-card data-keywords="mitigation scenario signal timing incident clearance route advisory public transport priority delay reduction">
+            <div class="card-title">
+              Mitigation Scenario
+              <button class="ghost-button" data-action="run-forecast">Recalculate</button>
+            </div>
+            <div class="pred-scenario-list">
+              <div class="pred-scenario-item">
+                <div class="pred-scenario-top">
+                  <b>Signal timing adjustment</b>
+                  <span class="badge green">−12%</span>
+                </div>
+                <div class="progress"><span class="success" style="width:62%"></span></div>
+              </div>
+              <div class="pred-scenario-item">
+                <div class="pred-scenario-top">
+                  <b>Incident lane clearance</b>
+                  <span class="badge green">−24%</span>
+                </div>
+                <div class="progress"><span class="success" style="width:82%"></span></div>
+              </div>
+              <div class="pred-scenario-item">
+                <div class="pred-scenario-top">
+                  <b>Route advisory broadcast</b>
+                  <span class="badge orange">−9%</span>
+                </div>
+                <div class="progress"><span class="warning" style="width:48%"></span></div>
+              </div>
+              <div class="pred-scenario-item">
+                <div class="pred-scenario-top">
+                  <b>Public transport priority</b>
+                  <span class="badge blue">−7%</span>
+                </div>
+                <div class="progress"><span style="width:38%;background:var(--accent)"></span></div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Predictive Congestion &amp; Traffic Dispersion dashboard.</span>
+          <span>AI forecast updated 07/12/2021 11:45 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-10"></script>
+</body>
+</html>

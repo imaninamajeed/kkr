@@ -331,13 +331,19 @@ const dashboardProfiles = {
 };
 
 const initRealMap = () => {
-  const mapEl = document.getElementById("real-map") || document.getElementById("tdc-real-map") || document.getElementById("smart-real-map");
-  const mapCard = document.querySelector(".operation-map-card") || document.querySelector(".tdc-map-card") || document.querySelector(".smart-map-card");
+  const mapEl = document.getElementById("real-map") || document.getElementById("tdc-real-map") || document.getElementById("smart-real-map") || document.getElementById("journey-real-map") || document.getElementById("map-service-real-map") || document.getElementById("cp-real-map") || document.getElementById("bus-real-map") || document.getElementById("predictive-real-map") || document.getElementById("sustainability-real-map");
+  const mapCard = document.querySelector(".operation-map-card") || document.querySelector(".tdc-map-card") || document.querySelector(".smart-map-card") || document.querySelector(".journey-map-card") || document.querySelector(".ms-map-card") || document.querySelector(".cp-map-card") || document.querySelector(".bus-map-card") || document.querySelector(".pred-map-card") || document.querySelector(".sust-map-card");
   const tdcProfile = dashboardProfiles.tdc && zoneSelect ? dashboardProfiles.tdc[zoneSelect.value] : null;
   const smartProfile = dashboardProfiles.smart && zoneSelect ? dashboardProfiles.smart[zoneSelect.value] : null;
   const pageProfile = page === "tdc" ? tdcProfile : (page === "smart" ? smartProfile : null);
-  const initialCenter = pageProfile && pageProfile.center ? pageProfile.center : [3.139, 101.6869];
-  const initialZoom = page === "operation" ? 12 : 13;
+  const journeyDefaultCenter = [3.09, 101.63];
+  const msDefaultCenter = [3.12, 101.66];
+  const cpDefaultCenter = [3.16, 101.67];
+  const busDefaultCenter = [3.09, 101.56];
+  const predDefaultCenter = [3.148, 101.693];
+  const sustDefaultCenter = [3.148, 101.693];
+  const initialCenter = pageProfile && pageProfile.center ? pageProfile.center : (page === "journey" ? journeyDefaultCenter : (page === "map-service" ? msDefaultCenter : (page === "city-planner" ? cpDefaultCenter : (page === "bus" ? busDefaultCenter : (page === "predictive" ? predDefaultCenter : (page === "sustainability" ? sustDefaultCenter : [3.139, 101.6869]))))));
+  const initialZoom = page === "operation" ? 12 : page === "journey" ? 11 : (page === "map-service" || page === "city-planner" || page === "predictive" || page === "sustainability") ? 12 : page === "bus" ? 11 : 13;
 
   if (!mapEl || typeof L === "undefined") return;
 
@@ -402,11 +408,17 @@ const applyMapTheme = () => {
   const mapCard = document.querySelector(".operation-map-card");
   const tdcMapCard = document.querySelector(".tdc-map-card");
   const smartMapCard = document.querySelector(".smart-map-card");
+  const journeyMapCard = document.querySelector(".journey-map-card");
+  const msMapCard = document.querySelector(".ms-map-card");
+  const cpMapCard = document.querySelector(".cp-map-card");
+  const busMapCard = document.querySelector(".bus-map-card");
+  const predMapCard = document.querySelector(".pred-map-card");
+  const sustMapCard = document.querySelector(".sust-map-card");
   const darkMode = body.classList.contains("dark");
   const preferredBase = getSelectedMapBase();
   const satelliteNight = darkMode && preferredBase === "satellite";
 
-  [mapCard, tdcMapCard, smartMapCard].forEach((card) => {
+  [mapCard, tdcMapCard, smartMapCard, journeyMapCard, msMapCard, cpMapCard, busMapCard, predMapCard, sustMapCard].forEach((card) => {
     if (!card) return;
     card.classList.toggle("is-night", darkMode && preferredBase !== "satellite");
     card.classList.toggle("is-satellite", !darkMode && preferredBase === "satellite");
@@ -932,6 +944,27 @@ document.querySelectorAll("[data-action]").forEach((control) => {
 
     if (action === "apply-filters") applyFilters();
     if (action === "show-history") showToast("Historical trend view queued for this module");
+
+    if (action === "calculate-route") showToast("Route calculated: 26 min fastest (NKVE–Sprint) · 32 min shortest/cheapest");
+    if (action === "reset-journey") showToast("Route reset: Putra Heights → KKR Malaysia, Kuala Lumpur");
+    if (action === "depart-now") showToast("Depart now · ETA 11:56 AM · Moderate congestion on route");
+    if (action === "fetch-social") showToast("Fetched 50 records · 09/11/2021 · LLM Trafik / Public Posts");
+    if (action === "reload-api") showToast("Google API reloaded · 48 routes updated · 09/11/2021 02:38 PM");
+    if (action === "ms-select-all") showToast("All 48 routes selected");
+    if (action === "ms-unselect") showToast("Selection cleared");
+    if (action === "run-scenario") showToast("Scenario running · Transit modal shift → V/C 0.61 projected");
+    if (action === "cp-tool") { const tool = button.dataset.tool; document.querySelectorAll(".cp-tool").forEach(t => t.classList.remove("active")); button.classList.add("active"); showToast(`Tool selected: ${tool.replace("-", " ")}`); }
+    if (action === "cp-draw") { const tool = button.dataset.tool; if (tool === "undo") { showToast("Last drawing action undone"); return; } if (tool === "save") { showToast("Drawing saved to planning assets"); return; } document.querySelectorAll(".cp-draw-btn").forEach(b => b.classList.remove("active")); button.classList.add("active"); showToast(`Drawing tool: ${tool}`); }
+    if (action === "cp-add") { const type = button.dataset.type; document.querySelectorAll(".cp-menu-row").forEach(r => r.classList.remove("active")); button.classList.add("active"); showToast(`Placed: ${type.replace("-", " ")} marker`); }
+    if (action === "cp-export") showToast("Planning map exported to PNG");
+    if (action === "run-forecast") showToast("Forecast running · AI model processing 6 data streams · ETA 3 seconds");
+    if (action === "calculate-impact") showToast("Impact calculated · 18.6 t CO₂ · 7.4 kL fuel wastage · Model updated");
+    if (action === "refresh-eta") showToast("Bus ETA refreshed · BD664 next in 6 min · Route 710 on schedule");
+    if (action === "select-bus-route") { const route = button.dataset.route; document.querySelectorAll(".bus-route-item").forEach(i => i.classList.remove("active")); button.classList.add("active"); showToast(`Route ${route} selected`); }
+    if (action === "add-user") showToast("Add User · Invite form opening · RBAC role assignment required");
+    if (action === "edit-thresholds") showToast("Threshold editor · Changes require admin approval before taking effect");
+    if (action === "view-audit") showToast("Audit Trail · Exporting last 30 days · 2,847 events logged");
+    if (action === "mark-notifications-read") { document.querySelectorAll(".panel-item.unread").forEach(i => i.classList.remove("unread")); showToast("All notifications marked as read"); }
   });
 });
 
@@ -966,10 +999,22 @@ document.querySelectorAll(".layer-btn").forEach((button) => {
     const mapCard = button.closest(".operation-map-card");
     const tdcMapCard = button.closest(".tdc-map-card");
     const smartMapCard = button.closest(".smart-map-card");
+    const journeyMapCard = button.closest(".journey-map-card");
+    const msMapCard = button.closest(".ms-map-card");
+    const cpMapCard = button.closest(".cp-map-card");
+    const busMapCard = button.closest(".bus-map-card");
+    const predMapCard = button.closest(".pred-map-card");
+    const sustMapCard = button.closest(".sust-map-card");
     const action = button.dataset.mapAction;
     const layer = button.dataset.mapLayer;
     const tdcLayer = button.dataset.tdcLayer;
     const smartLayer = button.dataset.smartLayer;
+    const journeyLayer = button.dataset.journeyLayer;
+    const msLayer = button.dataset.msLayer;
+    const cpLayer = button.dataset.cpLayer;
+    const busLayer = button.dataset.busLayer;
+    const predLayer = button.dataset.predLayer;
+    const sustLayer = button.dataset.sustLayer;
     const label = button.getAttribute("aria-label") || "Layer";
 
     if (!mapCard && tdcMapCard) {
@@ -1014,6 +1059,131 @@ document.querySelectorAll(".layer-btn").forEach((button) => {
       const enabled = button.classList.contains("is-active");
       button.setAttribute("aria-pressed", String(enabled));
       smartMapCard.classList.toggle("hide-smart-" + smartLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && journeyMapCard) {
+      if (action === "center") {
+        journeyMapCard.classList.remove("is-centering");
+        void journeyMapCard.offsetWidth;
+        journeyMapCard.classList.add("is-centering");
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.09, 101.63], 11, { animate: true, duration: 0.65 });
+        }
+        setTimeout(() => journeyMapCard.classList.remove("is-centering"), 760);
+        showToast("Journey map centered on route");
+        return;
+      }
+
+      if (!journeyLayer) return;
+
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      journeyMapCard.classList.toggle("hide-journey-" + journeyLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && msMapCard) {
+      if (action === "center") {
+        msMapCard.classList.remove("is-centering");
+        void msMapCard.offsetWidth;
+        msMapCard.classList.add("is-centering");
+        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.12, 101.66], 12, { animate: true, duration: 0.65 }); }
+        setTimeout(() => msMapCard.classList.remove("is-centering"), 760);
+        showToast("Map centered on Kuala Lumpur / Klang Valley");
+        return;
+      }
+
+      if (!msLayer) return;
+
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      msMapCard.classList.toggle("hide-ms-" + msLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && cpMapCard) {
+      if (action === "center") {
+        cpMapCard.classList.remove("is-centering");
+        void cpMapCard.offsetWidth;
+        cpMapCard.classList.add("is-centering");
+        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.16, 101.67], 12, { animate: true, duration: 0.65 }); }
+        setTimeout(() => cpMapCard.classList.remove("is-centering"), 760);
+        showToast("Map centered on Kuala Lumpur planning area");
+        return;
+      }
+
+      if (!cpLayer) return;
+
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      cpMapCard.classList.toggle("hide-cp-" + cpLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && busMapCard) {
+      if (action === "center") {
+        busMapCard.classList.remove("is-centering");
+        void busMapCard.offsetWidth;
+        busMapCard.classList.add("is-centering");
+        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.09, 101.56], 11, { animate: true, duration: 0.65 }); }
+        setTimeout(() => busMapCard.classList.remove("is-centering"), 760);
+        showToast("Bus map centered on Klang–KL corridor");
+        return;
+      }
+
+      if (!busLayer) return;
+
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      busMapCard.classList.toggle("hide-bus-" + busLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && predMapCard) {
+      if (action === "center") {
+        predMapCard.classList.remove("is-centering");
+        void predMapCard.offsetWidth;
+        predMapCard.classList.add("is-centering");
+        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        setTimeout(() => predMapCard.classList.remove("is-centering"), 760);
+        showToast("Map centered on Greater KL prediction zone");
+        return;
+      }
+      if (!predLayer) return;
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      predMapCard.classList.toggle("hide-pred-" + predLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && sustMapCard) {
+      if (action === "center") {
+        sustMapCard.classList.remove("is-centering");
+        void sustMapCard.offsetWidth;
+        sustMapCard.classList.add("is-centering");
+        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        setTimeout(() => sustMapCard.classList.remove("is-centering"), 760);
+        showToast("Map centered on Greater KL emission zones");
+        return;
+      }
+      if (!sustLayer) return;
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      sustMapCard.classList.toggle("hide-sust-" + sustLayer, !enabled);
       showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
       return;
     }

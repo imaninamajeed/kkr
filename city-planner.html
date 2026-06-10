@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC City Planner Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="city-planner">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item active" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search road, route, zone, planning asset..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>WR101 near capacity</b><small>V/C ratio 0.91 — LOS D, upgrade flagged</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>AADT threshold exceeded</b><small>54k daily traffic on WR101 - Kepong</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Scenario 3 completed</b><small>Transit modal shift reduces V/C to 0.72</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>City Planner</small></div></div>
+        </div>
+      </header>
+
+      <section class="content cp-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Planning Intelligence</div>
+            <h1>City Planner Dashboard</h1>
+            <p class="subtitle">Accessibility, simulation, AADT, V/C ratio and road planning priority for infrastructure planning.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box">Planning Area<small>Kuala Lumpur / Klang Valley</small></div>
+            <div class="filter-box">Map Layer<small>Road + Isochrone + Drawing</small></div>
+            <button class="button primary" data-action="run-scenario"><span class="button-icon">▷</span>Run Scenario</button>
+          </div>
+        </div>
+
+        <!-- KPI row -->
+        <div class="cp-kpi-grid">
+          <article class="card" data-card data-keywords="accessibility 82 percent 10 min reach priority zones">
+            <div class="card-title">Accessibility</div>
+            <div class="kpi-value accent">82<span>%</span></div>
+            <div class="kpi-row"><span class="status blue">10-min reach</span> priority zones covered</div>
+          </article>
+          <article class="card" data-card data-keywords="simulation 3 active planning scenarios">
+            <div class="card-title">Simulation</div>
+            <div class="kpi-value purple">3</div>
+            <div class="kpi-row">active planning scenarios</div>
+          </article>
+          <article class="card" data-card data-severity="warning" data-keywords="aadt 54k average daily traffic">
+            <div class="card-title">AADT</div>
+            <div class="kpi-value warning">54<span>k</span></div>
+            <div class="kpi-row">average daily traffic</div>
+          </article>
+          <article class="card" data-card data-severity="danger" data-keywords="vc ratio 0.91 near capacity">
+            <div class="card-title">V/C Ratio</div>
+            <div class="kpi-value danger">0.91</div>
+            <div class="kpi-row"><span class="status danger">Near capacity</span></div>
+          </article>
+          <article class="card" data-card data-severity="warning" data-keywords="los risk D critical corridor rating level of service">
+            <div class="card-title">LOS Risk</div>
+            <div class="kpi-value warning">D</div>
+            <div class="kpi-row">critical corridor rating</div>
+          </article>
+          <article class="card" data-card data-severity="danger" data-keywords="planning priority high road upgrade candidate">
+            <div class="card-title">Planning Priority</div>
+            <div class="kpi-value danger">High</div>
+            <div class="kpi-row">road upgrade candidate</div>
+          </article>
+        </div>
+
+        <!-- Main grid -->
+        <div class="cp-main-grid">
+
+          <!-- Left panel -->
+          <div class="cp-left-panel">
+
+            <article class="card" data-card data-keywords="planning toolset road junction bus stop parking isochrone isodistance drawing text">
+              <div class="card-title">Planning Toolset</div>
+              <div class="cp-tool-grid">
+                <button class="cp-tool active" data-action="cp-tool" data-tool="road">⬤ Road</button>
+                <button class="cp-tool" data-action="cp-tool" data-tool="junction">◆ Junction</button>
+                <button class="cp-tool" data-action="cp-tool" data-tool="bus-stop">◉ Bus Stop</button>
+                <button class="cp-tool" data-action="cp-tool" data-tool="parking">▪ Parking</button>
+                <button class="cp-tool" data-action="cp-tool" data-tool="isochrone">○ Isochrone</button>
+                <button class="cp-tool" data-action="cp-tool" data-tool="isodistance">⬡ Isodistance</button>
+                <button class="cp-tool" data-action="cp-tool" data-tool="drawing">✎ Drawing</button>
+                <button class="cp-tool" data-action="cp-tool" data-tool="text">T Text</button>
+              </div>
+            </article>
+
+            <article class="card" data-card data-keywords="planning asset list wr101 br999 kepong bukit bintang isochrone drawing">
+              <div class="card-title">Planning Assets <span class="badge blue">4 items</span></div>
+              <div class="cp-asset-list">
+
+                <div class="cp-asset">
+                  <div>
+                    <b>WR101 — Kepong</b>
+                    <small>State: Kuala Lumpur · Route: 54 · KM 12.3</small>
+                    <div class="cp-asset-coord">◉ 3.206162, 101.667094</div>
+                  </div>
+                  <div class="cp-mini-map"></div>
+                </div>
+
+                <div class="cp-asset">
+                  <div>
+                    <b>BR999 — Bukit Bintang</b>
+                    <small>Route: 66 · KM 23.3 · T1-2</small>
+                    <div class="cp-asset-coord">◉ 3.139, 101.6869</div>
+                  </div>
+                  <div class="cp-mini-map"></div>
+                </div>
+
+                <div class="cp-asset">
+                  <div>
+                    <b>Isochrone 10 Min</b>
+                    <small>Mode: walk · accessibility catchment</small>
+                    <div class="cp-asset-coord">◉ 3.133831, 101.655887</div>
+                  </div>
+                  <div class="cp-mini-map cp-mini-map-iso"></div>
+                </div>
+
+                <div class="cp-asset">
+                  <div>
+                    <b>Planning Drawing</b>
+                    <small>Proposed link and alignment sketch</small>
+                    <div class="cp-asset-coord">Road reserve review</div>
+                  </div>
+                  <div class="cp-mini-map"></div>
+                </div>
+
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Map -->
+          <article class="card cp-map-card" data-card data-keywords="city planner map road planning isochrone isodistance kepong bukit bintang">
+            <div class="tdc-map-toolbar">
+              <div class="map-toggle" aria-label="City planner map controls">
+                <button class="selected" data-map-base="map" aria-pressed="true">Map</button>
+                <button data-map-base="satellite" aria-pressed="false">Satellite</button>
+              </div>
+              <div class="layer-stack">
+                <button class="layer-btn" data-map-action="center" aria-label="Center map"><i data-lucide="crosshair"></i></button>
+                <button class="layer-btn is-active" data-cp-layer="planning" aria-label="Planning overlays" aria-pressed="true"><i data-lucide="route"></i></button>
+                <button class="layer-btn is-active" data-cp-layer="zones" aria-label="Isochrone / Isodistance zones" aria-pressed="true"><i data-lucide="circle-dashed"></i></button>
+              </div>
+            </div>
+
+            <div class="cp-map">
+              <div id="cp-real-map" class="real-map" aria-label="City planning map"></div>
+
+              <!-- Background road grid -->
+              <svg class="cp-bg-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="0" y1="20" x2="100" y2="14" stroke="rgba(239,143,156,0.55)" stroke-width="3"/>
+                <line x1="0" y1="43" x2="100" y2="48" stroke="rgba(241,199,127,0.55)" stroke-width="3"/>
+                <line x1="0" y1="72" x2="100" y2="78" stroke="rgba(239,143,156,0.55)" stroke-width="2.5"/>
+                <line x1="24" y1="0" x2="30" y2="100" stroke="rgba(241,199,127,0.45)" stroke-width="2.5" transform="rotate(25,27,50)"/>
+                <line x1="43" y1="0" x2="48" y2="100" stroke="rgba(224,191,115,0.45)" stroke-width="2" transform="rotate(36,46,50)"/>
+              </svg>
+
+              <!-- Planning line (proposed corridor) -->
+              <div class="cp-planning-line" aria-hidden="true"></div>
+
+              <!-- Isochrone blob (10-min walk) -->
+              <div class="cp-isochrone" aria-hidden="true"></div>
+
+              <!-- Isodistance blob -->
+              <div class="cp-isodistance" aria-hidden="true"></div>
+
+              <!-- Planning pins -->
+              <div class="cp-pin" style="left:54%;top:30%;background:#15803d"><span>A</span></div>
+              <div class="cp-pin" style="left:36%;top:56%;background:#2563eb"><span>P</span></div>
+              <div class="cp-pin" style="left:72%;top:40%;background:#d97706"><span>10</span></div>
+              <div class="cp-pin cp-pin-alert" style="left:47%;top:68%;background:#dc2626"><span>!</span></div>
+
+              <!-- Draw toolbar (pinned inside map) -->
+              <div class="cp-draw-toolbar" role="toolbar" aria-label="Drawing tools">
+                <button class="cp-draw-btn active" data-action="cp-draw" data-tool="pointer" aria-label="Select / pointer"><i data-lucide="mouse-pointer-2"></i></button>
+                <button class="cp-draw-btn" data-action="cp-draw" data-tool="pencil" aria-label="Free draw"><i data-lucide="pencil"></i></button>
+                <button class="cp-draw-btn" data-action="cp-draw" data-tool="square" aria-label="Rectangle"><i data-lucide="square"></i></button>
+                <button class="cp-draw-btn" data-action="cp-draw" data-tool="circle" aria-label="Circle"><i data-lucide="circle"></i></button>
+                <button class="cp-draw-btn" data-action="cp-draw" data-tool="undo" aria-label="Undo"><i data-lucide="undo-2"></i></button>
+                <button class="cp-draw-btn" data-action="cp-draw" data-tool="save" aria-label="Save drawing"><i data-lucide="save"></i></button>
+              </div>
+
+              <!-- Context menu (static demo) -->
+              <div class="cp-context-menu" id="cp-context-menu" role="menu" aria-label="Map context menu">
+                <div class="cp-menu-row" data-action="cp-add" data-type="road">⬤ Add Road Marker</div>
+                <div class="cp-menu-row" data-action="cp-add" data-type="junction">◆ Add Junction Marker</div>
+                <div class="cp-menu-row" data-action="cp-add" data-type="bus-stop">◉ Add Bus Stop Marker</div>
+                <div class="cp-menu-row" data-action="cp-add" data-type="parking">▪ Add Parking Marker</div>
+                <div class="cp-menu-row" data-action="cp-add" data-type="custom">◌ Add Custom Marker</div>
+                <div class="cp-menu-row active" data-action="cp-add" data-type="isochrone">○ Analysis Isochrone</div>
+                <div class="cp-menu-row" data-action="cp-add" data-type="isodistance">⬡ Analysis Isodistance</div>
+                <div class="cp-menu-row" data-action="cp-add" data-type="drawing">✎ New Drawing</div>
+                <div class="cp-menu-row" data-action="cp-export">↗ Export to Picture</div>
+              </div>
+
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Bottom grid -->
+        <div class="cp-bottom-grid">
+
+          <article class="card" data-card data-keywords="road planning priority wr101 kepong br999 bukit bintang damansara seputeh high medium low">
+            <div class="card-title">Road Planning Priority</div>
+            <div class="concern-list">
+              <div class="concern-row">
+                <div class="concern-label"><b>WR101 — Kepong</b><span class="status danger">High</span></div>
+                <div class="progress"><span style="width:91%;background:var(--danger)"></span></div>
+              </div>
+              <div class="concern-row">
+                <div class="concern-label"><b>BR999 — Bukit Bintang</b><span class="status warning">Medium</span></div>
+                <div class="progress"><span style="width:68%;background:var(--warning)"></span></div>
+              </div>
+              <div class="concern-row">
+                <div class="concern-label"><b>Damansara Link</b><span class="status warning">Medium</span></div>
+                <div class="progress"><span style="width:61%;background:var(--amber)"></span></div>
+              </div>
+              <div class="concern-row">
+                <div class="concern-label"><b>Seputeh Corridor</b><span class="status success">Low</span></div>
+                <div class="progress"><span style="width:38%;background:var(--success)"></span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-card data-keywords="aadt vc ratio los level of service corridor wr101 bukit bintang damansara seputeh">
+            <div class="card-title">AADT &amp; V/C Ratio</div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Corridor</th>
+                  <th>AADT</th>
+                  <th>V/C</th>
+                  <th>LOS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>WR101 — Kepong</td>
+                  <td><b>54k</b></td>
+                  <td>0.91</td>
+                  <td><span class="status danger">D</span></td>
+                </tr>
+                <tr>
+                  <td>Bukit Bintang</td>
+                  <td><b>48k</b></td>
+                  <td>0.82</td>
+                  <td><span class="status warning">C</span></td>
+                </tr>
+                <tr>
+                  <td>Damansara</td>
+                  <td><b>39k</b></td>
+                  <td>0.76</td>
+                  <td><span class="status warning">C</span></td>
+                </tr>
+                <tr>
+                  <td>Seputeh</td>
+                  <td><b>24k</b></td>
+                  <td>0.58</td>
+                  <td><span class="status success">B</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-keywords="simulation impact base signal lane transit scenario vc ratio improvement">
+            <div class="card-title">Simulation Impact <span class="badge">V/C Reduction</span></div>
+            <div class="chart cp-sim-chart">
+              <div class="bar-wrap"><span class="bar-value">0.91</span><div class="bar danger h-88"></div><div class="x">Base</div></div>
+              <div class="bar-wrap"><span class="bar-value">0.79</span><div class="bar warning h-68"></div><div class="x">Signal</div></div>
+              <div class="bar-wrap"><span class="bar-value">0.72</span><div class="bar amber h-55"></div><div class="x">Lane+</div></div>
+              <div class="bar-wrap"><span class="bar-value">0.61</span><div class="bar success h-42"></div><div class="x">Transit</div></div>
+            </div>
+            <p class="subtitle" style="margin-top:6px;">V/C ratio by scenario · Transit modal shift yields best outcome</p>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. City planner dashboard.</span>
+          <span>Planning layer updated 07/12/2021 10:07 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-7"></script>
+</body>
+</html>

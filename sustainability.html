@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Sustainability &amp; Carbon Emission Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="sustainability">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item active" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search corridor, emission zone, mitigation scenario..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>CO₂ threshold exceeded on Federal Hwy</b><small>4.8 t today · 26% above baseline</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Vehicle idling high at Jalan Tun Razak</b><small>690 idle hours · Peak PM window</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Sustainability KPI: B+</b><small>24% reduction potential identified</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Sustainability Analyst</small></div></div>
+        </div>
+      </header>
+
+      <section class="content sust-content" data-keywords="sustainability carbon emission fuel wastage vehicle idling travel delay reduction kpi co2 congestion mitigation">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Sustainability Intelligence</div>
+            <h1>Sustainability &amp; Carbon Emission Dashboard</h1>
+            <div class="subtitle">Quantify the impact of traffic congestion on fuel consumption, vehicle idling, travel delay and carbon emission — and measure the benefit of traffic mitigation strategies.</div>
+          </div>
+          <div class="filters">
+            <div class="filter-box">
+              Assessment Period
+              <small>Today / Weekly / Monthly</small>
+            </div>
+            <div class="filter-box">
+              Emission Model
+              <small>Volume + Speed + Delay + Idle</small>
+            </div>
+            <button class="button primary" data-action="calculate-impact" style="background:var(--success);border-color:var(--success)">Calculate Impact</button>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="sust-kpi-grid">
+          <article class="card" data-card data-keywords="carbon emission 18.6 tonnes co2 today high">
+            <div class="card-title">Carbon Emission</div>
+            <div class="kpi-value danger">18.6 t</div>
+            <div class="kpi-row"><span class="badge red">High</span> estimated CO₂ today</div>
+          </article>
+          <article class="card" data-card data-keywords="fuel wastage 7.4 kilolitres congestion loss">
+            <div class="card-title">Fuel Wastage</div>
+            <div class="kpi-value warning">7.4 kL</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">congestion-related fuel loss</div>
+          </article>
+          <article class="card" data-card data-keywords="vehicle idling 3200 hours total idle duration">
+            <div class="card-title">Vehicle Idling</div>
+            <div class="kpi-value warning">3.2k h</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">total idle duration</div>
+          </article>
+          <article class="card" data-card data-keywords="travel delay 9800 hours network delay">
+            <div class="card-title">Travel Delay</div>
+            <div class="kpi-value danger">9.8k h</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">network delay hours</div>
+          </article>
+          <article class="card" data-card data-keywords="reduction potential 24% mitigation benefit">
+            <div class="card-title">Reduction Potential</div>
+            <div class="kpi-value success">24%</div>
+            <div class="kpi-row"><span class="badge green">Mitigation benefit</span></div>
+          </article>
+          <article class="card" data-card data-keywords="sustainability kpi b+ network score rating">
+            <div class="card-title">Sustainability KPI</div>
+            <div class="kpi-value success">B+</div>
+            <div class="kpi-row" style="color:var(--muted-foreground)">current network score</div>
+          </article>
+        </div>
+
+        <!-- Main Grid: Map + Side Panel -->
+        <div class="sust-main-grid">
+
+          <!-- Emission Map Card -->
+          <article class="card sust-map-card" data-card data-keywords="emission impact layer map corridor co2 fuel idle zone">
+            <!-- Leaflet map -->
+            <div id="sustainability-real-map" style="position:absolute;inset:0;z-index:1"></div>
+
+            <!-- Road overlays -->
+            <div class="sust-road smooth"   style="left:2%;right:6%;top:20%;transform:rotate(-7deg)"></div>
+            <div class="sust-road moderate" style="left:4%;right:8%;top:43%;transform:rotate(4deg)"></div>
+            <div class="sust-road smooth"   style="left:5%;right:4%;top:70%;transform:rotate(-12deg)"></div>
+            <div class="sust-road heavy"    style="left:20%;right:18%;top:35%;transform:rotate(25deg)"></div>
+            <div class="sust-road danger"   style="left:8%;right:36%;top:58%;transform:rotate(-32deg)"></div>
+            <div class="sust-road smooth"   style="left:43%;right:7%;top:58%;transform:rotate(36deg)"></div>
+
+            <!-- Emission zones (togglable) -->
+            <div class="sust-emission-zone" style="left:53%;top:31%;width:165px;height:130px;background:radial-gradient(circle,rgba(239,68,68,.85),transparent 70%)"></div>
+            <div class="sust-emission-zone" style="left:30%;top:49%;width:155px;height:120px;background:radial-gradient(circle,rgba(249,115,22,.85),transparent 70%)"></div>
+            <div class="sust-emission-zone" style="left:69%;top:53%;width:180px;height:135px;background:radial-gradient(circle,rgba(245,158,11,.8),transparent 70%)"></div>
+            <div class="sust-emission-zone" style="left:18%;top:25%;width:135px;height:115px;background:radial-gradient(circle,rgba(22,163,74,.75),transparent 70%)"></div>
+
+            <!-- Marker icons (togglable) -->
+            <div class="sust-marker" style="left:22%;top:23%;background:#16a34a" title="Reduced emission zone"><span>♧</span></div>
+            <div class="sust-marker" style="left:61%;top:36%;background:#ef4444" title="High CO₂ zone"><span>⬡</span></div>
+            <div class="sust-marker" style="left:39%;top:56%;background:#f97316" title="Fuel wastage hotspot"><span>◈</span></div>
+            <div class="sust-marker" style="left:74%;top:56%;background:#f59e0b" title="Idle delay zone"><span>◷</span></div>
+
+            <!-- Area labels -->
+            <div class="sust-area-label" style="left:46%;top:23%">Kuala Lumpur</div>
+            <div class="sust-area-label" style="left:41%;top:57%">Federal Highway</div>
+            <div class="sust-area-label" style="left:63%;top:37%">Ampang</div>
+
+            <!-- Floating legend panel -->
+            <div class="sust-map-legend card">
+              <div class="card-title" style="margin-bottom:0;font-size:13px">Emission Impact Layer</div>
+              <div class="sust-legend-items">
+                <span class="sust-legend-item"><span class="sust-legend-dot" style="background:#ef4444"></span>High CO₂</span>
+                <span class="sust-legend-item"><span class="sust-legend-dot" style="background:#f97316"></span>Fuel Wastage</span>
+                <span class="sust-legend-item"><span class="sust-legend-dot" style="background:#16a34a"></span>Reduced Impact</span>
+                <span class="sust-legend-item"><span class="sust-legend-dot" style="background:#f59e0b"></span>Idle Delay</span>
+              </div>
+            </div>
+
+            <!-- Map controls -->
+            <div class="map-controls">
+              <button class="map-btn is-active" data-map-action="layer" data-sust-layer="emission" aria-label="Emission zones" aria-pressed="true">Emission</button>
+              <button class="map-btn is-active" data-map-action="layer" data-sust-layer="markers" aria-label="Zone markers" aria-pressed="true">Markers</button>
+              <button class="map-btn" data-map-action="center" aria-label="Center map">⊹ Center</button>
+            </div>
+          </article>
+
+          <!-- Side Panel -->
+          <div class="sust-side-grid">
+
+            <!-- Impact Breakdown -->
+            <article class="card" data-card data-keywords="impact breakdown fuel wastage carbon emission travel delay cost reduction kpi">
+              <div class="card-title">
+                Impact Breakdown
+                <span class="badge orange">Live model</span>
+              </div>
+              <div class="sust-impact-list">
+                <div class="sust-impact-item">
+                  <div class="sust-impact-top">
+                    <span>Fuel Wastage Estimation</span>
+                    <span class="sust-impact-value warning">7.4 kL</span>
+                  </div>
+                  <div class="progress"><span style="width:74%;background:var(--amber)"></span></div>
+                  <small>Based on congestion speed and idle time</small>
+                </div>
+                <div class="sust-impact-item">
+                  <div class="sust-impact-top">
+                    <span>Carbon Emission Estimation</span>
+                    <span class="sust-impact-value danger">18.6 t</span>
+                  </div>
+                  <div class="progress"><span class="danger" style="width:86%"></span></div>
+                  <small>CO₂ equivalent from traffic delay</small>
+                </div>
+                <div class="sust-impact-item">
+                  <div class="sust-impact-top">
+                    <span>Travel Delay Cost</span>
+                    <span class="sust-impact-value warning">RM 412k</span>
+                  </div>
+                  <div class="progress"><span class="warning" style="width:67%"></span></div>
+                  <small>Productivity time loss estimate</small>
+                </div>
+                <div class="sust-impact-item">
+                  <div class="sust-impact-top">
+                    <span>Carbon Reduction KPI</span>
+                    <span class="sust-impact-value success">24%</span>
+                  </div>
+                  <div class="progress"><span class="success" style="width:24%"></span></div>
+                  <small>Expected improvement after mitigation</small>
+                </div>
+              </div>
+            </article>
+
+            <!-- Mitigation Scenario Comparison -->
+            <article class="card" data-card data-keywords="mitigation scenario comparison signal optimisation incident clearance route diversion bus priority demand management green wave">
+              <div class="card-title">
+                Mitigation Scenarios
+                <button class="ghost-button" data-action="calculate-impact">Recalculate</button>
+              </div>
+              <div class="sust-scenario-grid">
+                <div class="sust-scenario-card">
+                  <b>Signal Optimisation</b>
+                  <small>Adjust cycle timing to reduce queue build-up</small>
+                  <span class="badge green">−8% CO₂</span>
+                </div>
+                <div class="sust-scenario-card">
+                  <b>Incident Clearance</b>
+                  <small>Faster response reduces idle duration</small>
+                  <span class="badge green">−14% CO₂</span>
+                </div>
+                <div class="sust-scenario-card">
+                  <b>Route Diversion</b>
+                  <small>Spread load across alternate corridors</small>
+                  <span class="badge green">−9% CO₂</span>
+                </div>
+                <div class="sust-scenario-card">
+                  <b>Bus Priority</b>
+                  <small>Reduce private vehicle dependency</small>
+                  <span class="badge green">−11% CO₂</span>
+                </div>
+                <div class="sust-scenario-card">
+                  <b>Demand Management</b>
+                  <small>Peak hour staggering and pricing</small>
+                  <span class="badge green">−18% CO₂</span>
+                </div>
+                <div class="sust-scenario-card">
+                  <b>Green Wave Timing</b>
+                  <small>Coordinated signal progression</small>
+                  <span class="badge green">−12% CO₂</span>
+                </div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Bottom Grid -->
+        <div class="sust-bottom-grid">
+
+          <!-- Emission Trend -->
+          <article class="card" data-card data-keywords="emission trend co2 fuel wastage mitigation baseline over time chart">
+            <div class="card-title">
+              Emission Trend
+              <span class="badge">Today</span>
+            </div>
+            <div class="sust-linechart">
+              <svg viewBox="0 0 420 180" preserveAspectRatio="none">
+                <!-- Fuel wastage (orange) -->
+                <polyline fill="none" stroke="#f97316" stroke-width="3" points="0,150 60,132 120,106 180,86 240,70 300,90 360,74 420,60"/>
+                <!-- CO₂ emission (red) -->
+                <polyline fill="none" stroke="#ef4444" stroke-width="3.5" points="0,140 60,118 120,92 180,66 240,48 300,78 360,52 420,38"/>
+                <!-- Mitigation target (green dashed) -->
+                <polyline fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 3" points="0,118 60,116 120,112 180,104 240,98 300,92 360,86 420,78"/>
+              </svg>
+            </div>
+            <div class="sust-chart-legend">
+              <span class="sust-chart-legend-item"><span class="sust-chart-legend-line" style="background:#ef4444"></span>CO₂ emission</span>
+              <span class="sust-chart-legend-item"><span class="sust-chart-legend-line" style="background:#f97316"></span>Fuel wastage</span>
+              <span class="sust-chart-legend-item"><span class="sust-chart-legend-line" style="background:#16a34a"></span>Mitigation target</span>
+            </div>
+          </article>
+
+          <!-- Corridor Carbon Hotspots -->
+          <article class="card" data-card data-keywords="corridor carbon hotspots federal highway tun razak mrr2 kuching idle co2 status">
+            <div class="card-title">Corridor Carbon Hotspots</div>
+            <table class="sust-table">
+              <thead>
+                <tr>
+                  <th>Corridor</th>
+                  <th>Idle</th>
+                  <th>CO₂</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Federal Highway</td>
+                  <td>820 h</td>
+                  <td>4.8 t</td>
+                  <td><span class="badge red">High</span></td>
+                </tr>
+                <tr>
+                  <td>Jalan Tun Razak</td>
+                  <td>690 h</td>
+                  <td>3.9 t</td>
+                  <td><span class="badge red">High</span></td>
+                </tr>
+                <tr>
+                  <td>MRR2</td>
+                  <td>510 h</td>
+                  <td>2.7 t</td>
+                  <td><span class="badge orange">Med</span></td>
+                </tr>
+                <tr>
+                  <td>Jalan Kuching</td>
+                  <td>330 h</td>
+                  <td>1.8 t</td>
+                  <td><span class="badge orange">Med</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <!-- Vehicle Class Contribution (stacked bar) -->
+          <article class="card" data-card data-keywords="vehicle class contribution stacked bar am mid pm night fuel emission sustainable">
+            <div class="card-title">
+              Vehicle Class Contribution
+              <span class="badge">By time period</span>
+            </div>
+            <div class="sust-stack-chart">
+              <div class="sust-stack-bar-wrap">
+                <div class="sust-stack-bar" style="height:82%">
+                  <span class="sust-seg" style="height:58%;background:#f97316"></span>
+                  <span class="sust-seg" style="height:25%;background:#ef4444"></span>
+                  <span class="sust-seg" style="height:17%;background:#16a34a"></span>
+                </div>
+                <div class="x">AM</div>
+              </div>
+              <div class="sust-stack-bar-wrap">
+                <div class="sust-stack-bar" style="height:68%">
+                  <span class="sust-seg" style="height:52%;background:#f97316"></span>
+                  <span class="sust-seg" style="height:30%;background:#ef4444"></span>
+                  <span class="sust-seg" style="height:18%;background:#16a34a"></span>
+                </div>
+                <div class="x">Mid</div>
+              </div>
+              <div class="sust-stack-bar-wrap">
+                <div class="sust-stack-bar" style="height:94%">
+                  <span class="sust-seg" style="height:48%;background:#f97316"></span>
+                  <span class="sust-seg" style="height:38%;background:#ef4444"></span>
+                  <span class="sust-seg" style="height:14%;background:#16a34a"></span>
+                </div>
+                <div class="x">PM</div>
+              </div>
+              <div class="sust-stack-bar-wrap">
+                <div class="sust-stack-bar" style="height:54%">
+                  <span class="sust-seg" style="height:62%;background:#f97316"></span>
+                  <span class="sust-seg" style="height:22%;background:#ef4444"></span>
+                  <span class="sust-seg" style="height:16%;background:#16a34a"></span>
+                </div>
+                <div class="x">Night</div>
+              </div>
+            </div>
+            <div class="sust-stack-legend">
+              <span class="sust-stack-legend-item"><span class="sust-stack-legend-dot" style="background:#f97316"></span>Fuel wastage</span>
+              <span class="sust-stack-legend-item"><span class="sust-stack-legend-dot" style="background:#ef4444"></span>CO₂ emission</span>
+              <span class="sust-stack-legend-item"><span class="sust-stack-legend-dot" style="background:#16a34a"></span>Sustainable</span>
+            </div>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Sustainability &amp; Carbon Emission dashboard.</span>
+          <span>Carbon model updated 07/12/2021 11:50 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-11"></script>
+</body>
+</html>
