@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Road Safety Risk &amp; Blackspot Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="road-safety">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item active" href="road-safety.html"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="bottleneck.html"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="data-quality.html"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search blackspot, accident, speed drop, road damage..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>New blackspot detected</b><small>Jalan Tun Razak risk score elevated to 86</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Speed drop cluster</b><small>61 abnormal drops in last 30 days</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Road damage report actioned</b><small>Jalan Kuching repair scheduled</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Safety Analyst</small></div></div>
+        </div>
+      </header>
+
+      <section class="content rs-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Safety Intelligence</div>
+            <h1>Road Safety Risk &amp; Blackspot Intelligence Dashboard</h1>
+            <p class="subtitle">Identify road safety risk areas using accident records, congestion patterns, speed drops, social media reports, road damage reports and CCTV-based abnormal event detection.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box">Risk Window<small>Today / 7 days / 30 days</small></div>
+            <div class="filter-box">Scoring Model<small>Accident + Speed + CCTV + Reports</small></div>
+            <button class="button primary"><span class="button-icon">⌖</span>Generate Risk Map</button>
+          </div>
+        </div>
+
+        <!-- KPI row -->
+        <div class="rs-kpi-grid">
+          <article class="card" data-card data-severity="danger" data-keywords="safety risk score 86 high blackspot">
+            <div class="card-title">Safety Risk Score</div>
+            <div class="kpi-value danger">86</div>
+            <div class="kpi-row"><span class="status danger">High</span> blackspot risk</div>
+          </article>
+          <article class="card" data-card data-severity="danger" data-keywords="blackspots 14 active risk areas">
+            <div class="card-title">Blackspots</div>
+            <div class="kpi-value danger">14</div>
+            <div class="kpi-row">active risk areas</div>
+          </article>
+          <article class="card" data-card data-keywords="accident records 38 last 30 days">
+            <div class="card-title">Accident Records</div>
+            <div class="kpi-value warning">38</div>
+            <div class="kpi-row">last 30 days</div>
+          </article>
+          <article class="card" data-card data-severity="danger" data-keywords="speed drops 61 abnormal drops detected">
+            <div class="card-title">Speed Drops</div>
+            <div class="kpi-value danger">61</div>
+            <div class="kpi-row">abnormal drops detected</div>
+          </article>
+          <article class="card" data-card data-keywords="road damage 22 reports pending">
+            <div class="card-title">Road Damage</div>
+            <div class="kpi-value warning">22</div>
+            <div class="kpi-row">reports pending</div>
+          </article>
+          <article class="card" data-card data-keywords="cctv events 17 abnormal event detection">
+            <div class="card-title">CCTV Events</div>
+            <div class="kpi-value purple">17</div>
+            <div class="kpi-row">abnormal event detection</div>
+          </article>
+        </div>
+
+        <!-- Main grid: map + side panel -->
+        <div class="rs-main-grid">
+
+          <!-- Map -->
+          <article class="card rs-map-card" data-card data-keywords="risk map blackspot kuala lumpur federal highway ampang">
+            <!-- Leaflet map -->
+            <div id="road-safety-real-map" style="position:absolute;inset:0;z-index:1"></div>
+
+            <!-- Road overlays -->
+            <div class="rs-road" style="left:2%;right:6%;top:20%;background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.18);transform:rotate(-7deg)"></div>
+            <div class="rs-road" style="left:4%;right:8%;top:43%;background:#f97316;box-shadow:0 0 0 2px rgba(249,115,22,.18);transform:rotate(4deg)"></div>
+            <div class="rs-road" style="left:5%;right:4%;top:70%;background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.18);transform:rotate(-12deg)"></div>
+            <div class="rs-road" style="left:20%;right:18%;top:35%;background:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.18);transform:rotate(25deg)"></div>
+            <div class="rs-road" style="left:8%;right:36%;top:58%;background:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.18);transform:rotate(-32deg)"></div>
+            <div class="rs-road" style="left:43%;right:7%;top:58%;background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.18);transform:rotate(36deg)"></div>
+
+            <!-- Heat zones -->
+            <div class="rs-heatzone" style="left:52%;top:28%;width:160px;height:120px;background:radial-gradient(circle,rgba(239,68,68,.85),transparent 70%)"></div>
+            <div class="rs-heatzone" style="left:28%;top:48%;width:140px;height:110px;background:radial-gradient(circle,rgba(249,115,22,.85),transparent 70%)"></div>
+            <div class="rs-heatzone" style="left:68%;top:52%;width:160px;height:120px;background:radial-gradient(circle,rgba(185,28,28,.85),transparent 70%)"></div>
+            <div class="rs-heatzone" style="left:20%;top:22%;width:120px;height:100px;background:radial-gradient(circle,rgba(245,158,11,.8),transparent 70%)"></div>
+
+            <!-- Blackspot pins -->
+            <div class="rs-pin" style="left:56%;top:30%;background:#991b1b"><span>!</span></div>
+            <div class="rs-pin" style="left:34%;top:51%;background:#ea580c"><span>⚡</span></div>
+            <div class="rs-pin" style="left:72%;top:54%;background:#991b1b"><span>!</span></div>
+            <div class="rs-pin" style="left:22%;top:24%;background:#d97706"><span>▲</span></div>
+
+            <!-- Source labels -->
+            <div class="rs-source-label" style="left:57%;top:22%">Accident Cluster</div>
+            <div class="rs-source-label" style="left:32%;top:43%">Speed Drop + Queue</div>
+            <div class="rs-source-label" style="left:67%;top:46%">Road Damage Report</div>
+            <div class="rs-source-label" style="left:42%;top:62%">CCTV Abnormal Event</div>
+
+            <!-- City labels -->
+            <div class="rs-city-label" style="left:46%;top:22%">Kuala Lumpur</div>
+            <div class="rs-city-label" style="left:40%;top:56%">Federal Highway</div>
+            <div class="rs-city-label" style="left:62%;top:36%">Ampang</div>
+
+            <!-- Floating legend -->
+            <div class="rs-map-legend card">
+              <div class="card-title" style="margin-bottom:0;font-size:13px">Risk Layers</div>
+              <div class="rs-legend-items" style="margin-top:6px">
+                <span class="rs-legend-item"><span class="rs-legend-dot" style="background:#ef4444"></span>Blackspot</span>
+                <span class="rs-legend-item"><span class="rs-legend-dot" style="background:#f97316"></span>Speed Drop</span>
+                <span class="rs-legend-item"><span class="rs-legend-dot" style="background:#f59e0b"></span>Road Damage</span>
+                <span class="rs-legend-item"><span class="rs-legend-dot" style="background:#7c3aed"></span>CCTV Event</span>
+              </div>
+            </div>
+
+            <!-- Map controls -->
+            <div class="map-controls">
+              <button class="map-btn is-active" data-map-action="layer" data-rs-layer="heatzone" aria-label="Risk heat zones" aria-pressed="true">Heat Zones</button>
+              <button class="map-btn is-active" data-map-action="layer" data-rs-layer="pins" aria-label="Blackspot pins" aria-pressed="true">Blackspots</button>
+              <button class="map-btn" data-map-action="center" aria-label="Center map">⊹ Center</button>
+            </div>
+          </article>
+
+          <!-- Side panel -->
+          <div class="rs-side-grid">
+
+            <!-- Top Risk Locations -->
+            <article class="card" data-card data-keywords="top risk locations jalan tun razak federal highway kuching mrr2">
+              <div class="card-title">Top Risk Locations</div>
+              <div class="rs-risk-list">
+
+                <div class="rs-risk-item">
+                  <div class="rs-risk-top">
+                    <span>Jalan Tun Razak</span>
+                    <span class="rs-risk-score danger">86</span>
+                  </div>
+                  <div class="meter"><span class="danger" style="width:86%"></span></div>
+                  <div class="rs-risk-desc">Accident cluster + speed drop + social reports</div>
+                </div>
+
+                <div class="rs-risk-item">
+                  <div class="rs-risk-top">
+                    <span>Federal Highway</span>
+                    <span class="rs-risk-score warning">78</span>
+                  </div>
+                  <div class="meter"><span class="warning" style="width:78%"></span></div>
+                  <div class="rs-risk-desc">Congestion recurrence + CCTV abnormal event</div>
+                </div>
+
+                <div class="rs-risk-item">
+                  <div class="rs-risk-top">
+                    <span>Jalan Kuching</span>
+                    <span class="rs-risk-score warning">71</span>
+                  </div>
+                  <div class="meter"><span class="amber" style="width:71%"></span></div>
+                  <div class="rs-risk-desc">Road damage + public complaint trend</div>
+                </div>
+
+                <div class="rs-risk-item">
+                  <div class="rs-risk-top">
+                    <span>MRR2 Gombak</span>
+                    <span class="rs-risk-score accent">56</span>
+                  </div>
+                  <div class="meter"><span class="accent" style="width:56%"></span></div>
+                  <div class="rs-risk-desc">Moderate incident recurrence</div>
+                </div>
+
+              </div>
+            </article>
+
+            <!-- Risk Factor Inputs -->
+            <article class="card" data-card data-keywords="risk factor inputs accident congestion speed social road cctv">
+              <div class="card-title">Risk Factor Inputs</div>
+              <div class="rs-factor-grid">
+                <div class="rs-factor"><b>Accident Records</b><small>Historical crash and incident data</small></div>
+                <div class="rs-factor"><b>Congestion Pattern</b><small>Recurring queue and bottleneck trend</small></div>
+                <div class="rs-factor"><b>Speed Drops</b><small>Sudden speed reduction detection</small></div>
+                <div class="rs-factor"><b>Social Reports</b><small>Complaints and public concern signals</small></div>
+                <div class="rs-factor"><b>Road Damage</b><small>Pothole, flood and obstruction reports</small></div>
+                <div class="rs-factor"><b>CCTV Events</b><small>Abnormal stopping, hazard and near-miss</small></div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Bottom grid -->
+        <div class="rs-bottom-grid">
+
+          <!-- Risk Trend -->
+          <article class="card" data-card data-keywords="risk trend accident speed cctv over time">
+            <div class="card-title">Risk Trend</div>
+            <div class="rs-linechart">
+              <svg viewBox="0 0 420 170" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rs-grad-danger" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ef4444" stop-opacity="0.15"/>
+                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <polygon fill="url(#rs-grad-danger)" points="0,170 0,140 60,114 120,128 180,84 240,68 300,44 360,58 420,30 420,170"/>
+                <polyline fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="0,140 60,114 120,128 180,84 240,68 300,44 360,58 420,30"/>
+                <polyline fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="0,148 60,126 120,108 180,94 240,82 300,72 360,66 420,56"/>
+                <polyline fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" points="0,158 60,148 120,128 180,120 240,102 300,90 360,82 420,78"/>
+              </svg>
+            </div>
+            <div class="rs-legend">
+              <span class="rs-legend-line-item"><span class="rs-legend-line" style="background:#ef4444"></span>Blackspot Risk</span>
+              <span class="rs-legend-line-item"><span class="rs-legend-line" style="background:#f97316"></span>Speed Drops</span>
+              <span class="rs-legend-line-item"><span class="rs-legend-line" style="background:#7c3aed"></span>CCTV Events</span>
+            </div>
+          </article>
+
+          <!-- Blackspot Detail -->
+          <article class="card" data-card data-keywords="blackspot detail location accident speed risk">
+            <div class="card-title">Blackspot Detail</div>
+            <table class="rs-table">
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Accident</th>
+                  <th>Speed</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Jalan Tun Razak</td>
+                  <td>12</td>
+                  <td>&#8209;38%</td>
+                  <td><span class="status danger">High</span></td>
+                </tr>
+                <tr>
+                  <td>Federal Highway</td>
+                  <td>9</td>
+                  <td>&#8209;31%</td>
+                  <td><span class="status danger">High</span></td>
+                </tr>
+                <tr>
+                  <td>Jalan Kuching</td>
+                  <td>7</td>
+                  <td>&#8209;24%</td>
+                  <td><span class="status warning">Medium</span></td>
+                </tr>
+                <tr>
+                  <td>MRR2 Gombak</td>
+                  <td>5</td>
+                  <td>&#8209;18%</td>
+                  <td><span class="status blue">Watch</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <!-- Recommended Actions -->
+          <article class="card" data-card data-keywords="recommended action warning signage road damage signal timing cctv monitoring">
+            <div class="card-title">Recommended Action</div>
+            <div class="rs-action-list">
+              <div class="rs-action"><span>Deploy warning signage</span><span class="status danger">Now</span></div>
+              <div class="rs-action"><span>Inspect road damage</span><span class="status warning">Today</span></div>
+              <div class="rs-action"><span>Review signal timing</span><span class="status warning">Today</span></div>
+              <div class="rs-action"><span>Increase CCTV monitoring</span><span class="status blue">Watch</span></div>
+              <div class="rs-action"><span>Prepare blackspot report</span><span class="status success">Weekly</span></div>
+            </div>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Road Safety Risk &amp; Blackspot Intelligence dashboard.</span>
+          <span>Risk model updated 07/12/2021 11:55 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js?v=20260610-6"></script>
+</body>
+</html>

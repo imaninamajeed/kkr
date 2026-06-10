@@ -25,6 +25,8 @@ let googleMap;
 let googleTrafficLayer;
 let googleMapsLoading;
 let trafficLayerRequested = false;
+let detailDrawer;
+let lastDrawerTrigger;
 
 const dashboardProfiles = {
   executive: {
@@ -331,8 +333,8 @@ const dashboardProfiles = {
 };
 
 const initRealMap = () => {
-  const mapEl = document.getElementById("real-map") || document.getElementById("tdc-real-map") || document.getElementById("smart-real-map") || document.getElementById("journey-real-map") || document.getElementById("map-service-real-map") || document.getElementById("cp-real-map") || document.getElementById("bus-real-map") || document.getElementById("predictive-real-map") || document.getElementById("sustainability-real-map");
-  const mapCard = document.querySelector(".operation-map-card") || document.querySelector(".tdc-map-card") || document.querySelector(".smart-map-card") || document.querySelector(".journey-map-card") || document.querySelector(".ms-map-card") || document.querySelector(".cp-map-card") || document.querySelector(".bus-map-card") || document.querySelector(".pred-map-card") || document.querySelector(".sust-map-card");
+  const mapEl = document.getElementById("real-map") || document.getElementById("tdc-real-map") || document.getElementById("smart-real-map") || document.getElementById("journey-real-map") || document.getElementById("map-service-real-map") || document.getElementById("cp-real-map") || document.getElementById("bus-real-map") || document.getElementById("predictive-real-map") || document.getElementById("sustainability-real-map") || document.getElementById("road-safety-real-map") || document.getElementById("data-quality-real-map") || document.getElementById("bottleneck-real-map");
+  const mapCard = document.querySelector(".operation-map-card") || document.querySelector(".tdc-map-card") || document.querySelector(".smart-map-card") || document.querySelector(".journey-map-card") || document.querySelector(".ms-map-card") || document.querySelector(".cp-map-card") || document.querySelector(".bus-map-card") || document.querySelector(".pred-map-card") || document.querySelector(".sust-map-card") || document.querySelector(".rs-map-card") || document.querySelector(".dq-map-card") || document.querySelector(".bn-map-card");
   const tdcProfile = dashboardProfiles.tdc && zoneSelect ? dashboardProfiles.tdc[zoneSelect.value] : null;
   const smartProfile = dashboardProfiles.smart && zoneSelect ? dashboardProfiles.smart[zoneSelect.value] : null;
   const pageProfile = page === "tdc" ? tdcProfile : (page === "smart" ? smartProfile : null);
@@ -342,8 +344,11 @@ const initRealMap = () => {
   const busDefaultCenter = [3.09, 101.56];
   const predDefaultCenter = [3.148, 101.693];
   const sustDefaultCenter = [3.148, 101.693];
-  const initialCenter = pageProfile && pageProfile.center ? pageProfile.center : (page === "journey" ? journeyDefaultCenter : (page === "map-service" ? msDefaultCenter : (page === "city-planner" ? cpDefaultCenter : (page === "bus" ? busDefaultCenter : (page === "predictive" ? predDefaultCenter : (page === "sustainability" ? sustDefaultCenter : [3.139, 101.6869]))))));
-  const initialZoom = page === "operation" ? 12 : page === "journey" ? 11 : (page === "map-service" || page === "city-planner" || page === "predictive" || page === "sustainability") ? 12 : page === "bus" ? 11 : 13;
+  const rsDefaultCenter = [3.148, 101.693];
+  const dqDefaultCenter = [3.148, 101.693];
+  const bnDefaultCenter = [3.148, 101.693];
+  const initialCenter = pageProfile && pageProfile.center ? pageProfile.center : (page === "journey" ? journeyDefaultCenter : (page === "map-service" ? msDefaultCenter : (page === "city-planner" ? cpDefaultCenter : (page === "bus" ? busDefaultCenter : (page === "predictive" ? predDefaultCenter : (page === "sustainability" ? sustDefaultCenter : (page === "road-safety" ? rsDefaultCenter : (page === "data-quality" ? dqDefaultCenter : (page === "bottleneck" ? bnDefaultCenter : [3.139, 101.6869])))))))));
+  const initialZoom = page === "operation" ? 12 : page === "journey" ? 11 : (page === "map-service" || page === "city-planner" || page === "predictive" || page === "sustainability" || page === "road-safety" || page === "data-quality" || page === "bottleneck") ? 12 : page === "bus" ? 11 : 13;
 
   if (!mapEl || typeof L === "undefined") return;
 
@@ -414,11 +419,14 @@ const applyMapTheme = () => {
   const busMapCard = document.querySelector(".bus-map-card");
   const predMapCard = document.querySelector(".pred-map-card");
   const sustMapCard = document.querySelector(".sust-map-card");
+  const rsMapCard = document.querySelector(".rs-map-card");
+  const dqMapCard = document.querySelector(".dq-map-card");
+  const bnMapCard = document.querySelector(".bn-map-card");
   const darkMode = body.classList.contains("dark");
   const preferredBase = getSelectedMapBase();
   const satelliteNight = darkMode && preferredBase === "satellite";
 
-  [mapCard, tdcMapCard, smartMapCard, journeyMapCard, msMapCard, cpMapCard, busMapCard, predMapCard, sustMapCard].forEach((card) => {
+  [mapCard, tdcMapCard, smartMapCard, journeyMapCard, msMapCard, cpMapCard, busMapCard, predMapCard, sustMapCard, rsMapCard, dqMapCard, bnMapCard].forEach((card) => {
     if (!card) return;
     card.classList.toggle("is-night", darkMode && preferredBase !== "satellite");
     card.classList.toggle("is-satellite", !darkMode && preferredBase === "satellite");
@@ -526,6 +534,273 @@ const showToast = (message) => {
   }, 2600);
 };
 
+const humanizePageName = (value) => {
+  return String(value || "dashboard")
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+};
+
+const cleanText = (value) => String(value || "").replace(/\s+/g, " ").trim();
+
+const getCardTitle = (card) => {
+  if (!card) return "Source Record";
+  const titleNode = card.querySelector(".card-title");
+  if (!titleNode) return "Source Record";
+  const clone = titleNode.cloneNode(true);
+  clone.querySelectorAll(".info, .badge").forEach((node) => node.remove());
+  return cleanText(clone.textContent) || "Source Record";
+};
+
+const getRecordStatus = (element) => {
+  const statusNode = element ? element.querySelector(".status, .badge") : null;
+  if (statusNode && cleanText(statusNode.textContent)) return cleanText(statusNode.textContent);
+  const severity = element && (element.dataset.severity || (element.closest("[data-severity]") || {}).dataset.severity);
+  if (severity === "danger") return "High";
+  if (severity === "warning") return "Watch";
+  return "Live";
+};
+
+const getTableHeaders = (row) => {
+  const table = row ? row.closest("table") : null;
+  return table ? Array.prototype.slice.call(table.querySelectorAll("thead th")).map((th) => cleanText(th.textContent)) : [];
+};
+
+const createField = (label, value) => ({ label, value: cleanText(value) });
+
+const getCorridorFromRecord = (record) => {
+  const candidates = [record.title, record.subtitle].concat((record.fields || []).map((field) => field.value));
+  return candidates.find((value) => /\b(jalan|highway|mrr2|corridor|federal)\b/i.test(value || "")) || "";
+};
+
+const buildSourceRecord = (trigger) => {
+  const explicit = trigger.closest("[data-source-title], [data-source-record]");
+  const row = trigger.closest("tbody tr");
+  const rankItem = trigger.closest(".bn-rank-item");
+  const card = trigger.closest("[data-card]");
+  const container = explicit || row || card || trigger;
+  const pageLabel = humanizePageName(page);
+
+  if (rankItem) {
+    const titleNode = rankItem.querySelector(".bn-rank-top span:first-child");
+    const pctNode = rankItem.querySelector(".bn-rank-pct");
+    const title = cleanText(rankItem.dataset.sourceTitle || (titleNode && titleNode.textContent) || "Critical Segment");
+    const utilisation = cleanText(pctNode && pctNode.textContent);
+    return {
+      type: "Capacity Segment",
+      title,
+      subtitle: "Critical Segment Ranking",
+      status: getRecordStatus(rankItem),
+      page: pageLabel,
+      fields: [
+        createField("Corridor", title),
+        createField("Utilisation", utilisation),
+        createField("Planning cue", utilisation && Number(utilisation.replace("%", "")) >= 90 ? "Immediate operational review" : "Capacity watch"),
+      ].filter((field) => field.value),
+      source: rankItem.dataset.sourceId || "Bottleneck capacity model",
+      updated: rankItem.dataset.sourceUpdated || "Analysis run 07/12/2021 11:55 AM",
+    };
+  }
+
+  if (row) {
+    const headers = getTableHeaders(row);
+    const cells = Array.prototype.slice.call(row.children);
+    const title = cleanText(row.dataset.sourceTitle || (cells[0] && cells[0].textContent) || getCardTitle(card));
+    const fields = cells.map((cell, index) => createField(headers[index] || `Field ${index + 1}`, cell.textContent)).filter((field) => field.value);
+    return {
+      type: row.dataset.sourceType || "Table Row",
+      title,
+      subtitle: getCardTitle(card),
+      status: getRecordStatus(row),
+      page: pageLabel,
+      fields,
+      source: row.dataset.sourceId || `${pageLabel} table`,
+      updated: row.dataset.sourceUpdated || "Live dashboard snapshot",
+    };
+  }
+
+  const valueNode = card ? card.querySelector(".kpi-value") : null;
+  const detailNode = card ? card.querySelector(".kpi-row") : null;
+  const title = cleanText(container.dataset.sourceTitle || getCardTitle(card));
+  const fields = [
+    createField("Metric", title),
+    createField("Value", container.dataset.sourceValue || (valueNode && valueNode.textContent)),
+    createField("Context", container.dataset.sourceContext || (detailNode && detailNode.textContent)),
+    createField("Severity", getRecordStatus(container)),
+  ].filter((field) => field.value);
+
+  return {
+    type: container.dataset.sourceType || (valueNode ? "KPI Metric" : "Source Record"),
+    title,
+    subtitle: container.dataset.sourceSubtitle || `${pageLabel} dashboard`,
+    status: getRecordStatus(container),
+    page: pageLabel,
+    fields,
+    source: container.dataset.sourceId || container.dataset.keywords || `${pageLabel} panel`,
+    updated: container.dataset.sourceUpdated || "Live dashboard snapshot",
+  };
+};
+
+const ensureDetailDrawer = () => {
+  if (detailDrawer) return detailDrawer;
+
+  detailDrawer = document.createElement("aside");
+  detailDrawer.className = "detail-drawer";
+  detailDrawer.setAttribute("aria-modal", "true");
+  detailDrawer.setAttribute("role", "dialog");
+  detailDrawer.setAttribute("aria-labelledby", "detail-drawer-title");
+  detailDrawer.hidden = true;
+  detailDrawer.innerHTML = `
+    <div class="detail-drawer-backdrop" data-detail-close></div>
+    <div class="detail-drawer-panel">
+      <header class="detail-drawer-head">
+        <div>
+          <div class="detail-drawer-kicker" data-detail-type>Source Record</div>
+          <h2 id="detail-drawer-title" data-detail-title>Source Record</h2>
+          <p data-detail-subtitle></p>
+        </div>
+        <button class="icon-button" type="button" data-detail-close aria-label="Close detail drawer">×</button>
+      </header>
+      <div class="detail-drawer-meta">
+        <span class="badge blue" data-detail-page>Dashboard</span>
+        <span class="badge" data-detail-status>Live</span>
+      </div>
+      <dl class="detail-field-list" data-detail-fields></dl>
+      <div class="detail-source-box">
+        <b>Source</b>
+        <span data-detail-source></span>
+        <small data-detail-updated></small>
+      </div>
+      <div class="detail-drawer-actions">
+        <a class="button primary" data-detail-operation href="operation.html" hidden>Open Operation View</a>
+        <button class="button" type="button" data-detail-copy>Copy Record</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(detailDrawer);
+
+  detailDrawer.querySelectorAll("[data-detail-close]").forEach((control) => {
+    control.addEventListener("click", closeDetailDrawer);
+  });
+
+  const copyButton = detailDrawer.querySelector("[data-detail-copy]");
+  if (copyButton) {
+    copyButton.addEventListener("click", () => {
+      const text = detailDrawer.dataset.recordText || "";
+      if (navigator.clipboard && text) {
+        navigator.clipboard.writeText(text).then(() => showToast("Source record copied")).catch(() => showToast("Copy unavailable in this browser"));
+      } else {
+        showToast("Copy unavailable in this browser");
+      }
+    });
+  }
+
+  return detailDrawer;
+};
+
+function closeDetailDrawer() {
+  if (!detailDrawer) return;
+  detailDrawer.classList.remove("is-open");
+  detailDrawer.hidden = true;
+  body.classList.remove("detail-open");
+  if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === "function") lastDrawerTrigger.focus({ preventScroll: true });
+}
+
+const openDetailDrawer = (trigger) => {
+  const drawer = ensureDetailDrawer();
+  const record = buildSourceRecord(trigger);
+  const fieldsNode = drawer.querySelector("[data-detail-fields]");
+  const operationLink = drawer.querySelector("[data-detail-operation]");
+  const corridor = getCorridorFromRecord(record);
+
+  lastDrawerTrigger = trigger;
+  drawer.querySelector("[data-detail-type]").textContent = record.type;
+  drawer.querySelector("[data-detail-title]").textContent = record.title;
+  drawer.querySelector("[data-detail-subtitle]").textContent = record.subtitle || "";
+  drawer.querySelector("[data-detail-page]").textContent = record.page;
+  drawer.querySelector("[data-detail-status]").textContent = record.status;
+  drawer.querySelector("[data-detail-source]").textContent = record.source;
+  drawer.querySelector("[data-detail-updated]").textContent = record.updated;
+
+  fieldsNode.innerHTML = "";
+  record.fields.forEach((field) => {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = field.label;
+    dd.textContent = field.value;
+    row.appendChild(dt);
+    row.appendChild(dd);
+    fieldsNode.appendChild(row);
+  });
+
+  if (operationLink && corridor && page !== "operation") {
+    operationLink.href = `operation.html?corridor=${encodeURIComponent(corridor)}`;
+    operationLink.hidden = false;
+  } else if (operationLink) {
+    operationLink.hidden = true;
+  }
+
+  drawer.dataset.recordText = [record.title, record.subtitle].concat(record.fields.map((field) => `${field.label}: ${field.value}`)).join("\n");
+  drawer.hidden = false;
+  requestAnimationFrame(() => drawer.classList.add("is-open"));
+  body.classList.add("detail-open");
+  const closeButton = drawer.querySelector("[data-detail-close].icon-button");
+  if (closeButton) closeButton.focus({ preventScroll: true });
+};
+
+const isDetailTrigger = (target) => {
+  if (!target || target.closest("a, button, input, select, textarea, summary, [data-action], [data-map-action], .popover-wrap, .map-controls, .map-toggle, .layer-stack")) return false;
+  const row = target.closest("tbody tr");
+  if (row) return true;
+  if (target.closest(".bn-rank-item")) return true;
+  const card = target.closest("[data-card]");
+  return Boolean(card && (card.querySelector(".kpi-value") || card.dataset.sourceTitle));
+};
+
+const setupDetailAffordances = () => {
+  document.querySelectorAll("[data-card]").forEach((card) => {
+    if (!card.querySelector(".kpi-value") && !card.dataset.sourceTitle) return;
+    card.classList.add("is-detail-trigger");
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `Open source record for ${getCardTitle(card)}`);
+  });
+
+  document.querySelectorAll("tbody tr").forEach((row) => {
+    row.classList.add("is-detail-trigger");
+    row.tabIndex = 0;
+    const firstCell = row.querySelector("td");
+    row.setAttribute("aria-label", `Open source record for ${cleanText(firstCell && firstCell.textContent) || "table row"}`);
+  });
+
+  document.querySelectorAll(".bn-rank-item").forEach((item) => {
+    item.classList.add("is-detail-trigger");
+    item.tabIndex = 0;
+    const label = cleanText(item.querySelector(".bn-rank-top span:first-child") && item.querySelector(".bn-rank-top span:first-child").textContent);
+    item.setAttribute("role", "button");
+    item.setAttribute("aria-label", `Open source record for ${label || "critical segment"}`);
+  });
+};
+
+const applyOperationDeepLink = () => {
+  if (page !== "operation") return;
+  const params = new URLSearchParams(window.location.search);
+  const corridor = params.get("corridor");
+  if (!corridor) return;
+
+  if (searchInput) {
+    searchInput.value = corridor;
+    applyCardFilters();
+  }
+  showToast(`Operation view filtered to ${corridor}`);
+
+  const match = Array.prototype.slice.call(document.querySelectorAll("tbody tr, [data-card]")).find((item) => {
+    return cleanText(item.textContent).toLowerCase().includes(corridor.toLowerCase());
+  });
+  if (match) setTimeout(() => openDetailDrawer(match), 240);
+};
+
 const readStoredTheme = () => {
   try {
     return localStorage.getItem("nitmc-theme");
@@ -582,7 +857,7 @@ const setupTooltips = () => {
     item.dataset.tooltip = navText && navText.textContent ? navText.textContent.trim() : "Navigation item";
   });
 
-  document.querySelectorAll(".icon-button, .collapse-card, .layer-btn").forEach((item) => {
+  document.querySelectorAll(".icon-button, .collapse-card, .layer-btn, .map-btn").forEach((item) => {
     item.dataset.tooltip = item.getAttribute("aria-label") || item.textContent.trim();
   });
 
@@ -994,7 +1269,7 @@ document.querySelectorAll(".map-toggle button").forEach((button) => {
   });
 });
 
-document.querySelectorAll(".layer-btn").forEach((button) => {
+document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
   button.addEventListener("click", () => {
     const mapCard = button.closest(".operation-map-card");
     const tdcMapCard = button.closest(".tdc-map-card");
@@ -1005,6 +1280,9 @@ document.querySelectorAll(".layer-btn").forEach((button) => {
     const busMapCard = button.closest(".bus-map-card");
     const predMapCard = button.closest(".pred-map-card");
     const sustMapCard = button.closest(".sust-map-card");
+    const rsMapCard = button.closest(".rs-map-card");
+    const dqMapCard = button.closest(".dq-map-card");
+    const bnMapCard = button.closest(".bn-map-card");
     const action = button.dataset.mapAction;
     const layer = button.dataset.mapLayer;
     const tdcLayer = button.dataset.tdcLayer;
@@ -1015,6 +1293,9 @@ document.querySelectorAll(".layer-btn").forEach((button) => {
     const busLayer = button.dataset.busLayer;
     const predLayer = button.dataset.predLayer;
     const sustLayer = button.dataset.sustLayer;
+    const rsLayer = button.dataset.rsLayer;
+    const dqLayer = button.dataset.dqLayer;
+    const bnLayer = button.dataset.bnLayer;
     const label = button.getAttribute("aria-label") || "Layer";
 
     if (!mapCard && tdcMapCard) {
@@ -1184,6 +1465,63 @@ document.querySelectorAll(".layer-btn").forEach((button) => {
       const enabled = button.classList.contains("is-active");
       button.setAttribute("aria-pressed", String(enabled));
       sustMapCard.classList.toggle("hide-sust-" + sustLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && rsMapCard) {
+      if (action === "center") {
+        rsMapCard.classList.remove("is-centering");
+        void rsMapCard.offsetWidth;
+        rsMapCard.classList.add("is-centering");
+        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        setTimeout(() => rsMapCard.classList.remove("is-centering"), 760);
+        showToast("Map centered on Greater KL road safety zones");
+        return;
+      }
+      if (!rsLayer) return;
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      rsMapCard.classList.toggle("hide-rs-" + rsLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && dqMapCard) {
+      if (action === "center") {
+        dqMapCard.classList.remove("is-centering");
+        void dqMapCard.offsetWidth;
+        dqMapCard.classList.add("is-centering");
+        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        setTimeout(() => dqMapCard.classList.remove("is-centering"), 760);
+        showToast("Map centered on Greater KL agency integration zones");
+        return;
+      }
+      if (!dqLayer) return;
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      dqMapCard.classList.toggle("hide-dq-" + dqLayer, !enabled);
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+      return;
+    }
+
+    if (!mapCard && bnMapCard) {
+      if (action === "center") {
+        bnMapCard.classList.remove("is-centering");
+        void bnMapCard.offsetWidth;
+        bnMapCard.classList.add("is-centering");
+        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        setTimeout(() => bnMapCard.classList.remove("is-centering"), 760);
+        showToast("Map centered on Greater KL capacity hotspots");
+        return;
+      }
+      if (!bnLayer) return;
+      button.classList.toggle("is-active");
+      const enabled = button.classList.contains("is-active");
+      button.setAttribute("aria-pressed", String(enabled));
+      bnMapCard.classList.toggle("hide-bn-" + bnLayer, !enabled);
       showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
       return;
     }
@@ -1386,6 +1724,10 @@ document.addEventListener("keydown", (event) => {
   }
 
   if (event.key === "Escape") {
+    if (detailDrawer && detailDrawer.classList.contains("is-open")) {
+      closeDetailDrawer();
+      return;
+    }
     closePanels();
     if (body.classList.contains("presentation") || body.classList.contains("screenshot")) {
       body.classList.remove("presentation", "screenshot");
@@ -1396,7 +1738,17 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  if (isDetailTrigger(event.target)) {
+    openDetailDrawer(event.target);
+  }
   if (!event.target.closest(".popover-wrap")) closePanels();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  if (!isDetailTrigger(event.target)) return;
+  event.preventDefault();
+  openDetailDrawer(event.target);
 });
 
 const savedTheme = readStoredTheme();
@@ -1406,6 +1758,7 @@ if (savedTheme === "dark") {
 }
 
 setupTooltips();
+setupDetailAffordances();
 if (window.lucide) {
   window.lucide.createIcons();
 }
@@ -1414,6 +1767,7 @@ applyMapTheme();
 if (page === "smart" && zoneSelect) {
   applyProfile(zoneSelect.value, rangeSelect ? rangeSelect.value : "All Day");
 }
+applyOperationDeepLink();
 
 const days = ["07/12", "06/12", "05/12", "04/12", "03/12", "02/12", "01/12"];
 const times = ["12am", "2am", "4am", "6am", "8am", "12pm", "2pm", "4pm", "6pm", "8pm", "10pm", ""];

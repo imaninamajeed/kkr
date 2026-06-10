@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Bottleneck &amp; Capacity Utilisation Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="bottleneck">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="bus.html"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="journey.html"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>        <a class="nav-item" href="city-planner.html"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="social.html"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="map-service.html"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="predictive.html"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="sustainability.html"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="road-safety.html"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item active" href="bottleneck.html"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="data-quality.html"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="admin.html"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search corridor, junction, bottleneck, capacity..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>Federal Highway at capacity</b><small>V/C ratio exceeded 1.0 — immediate action needed</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>MRR2 LOS degraded to E</b><small>Peak hour queue extending 4.2 km</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Smart signal optimisation active</b><small>Jalan Tun Razak throughput +11%</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Planning Analyst</small></div></div>
+        </div>
+      </header>
+
+      <section class="content bn-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Infrastructure Intelligence</div>
+            <h1>Bottleneck &amp; Capacity Utilisation Dashboard</h1>
+            <p class="subtitle">Identify roads and junctions approaching or exceeding capacity to support infrastructure prioritisation, road planning and investment decisions.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box">Corridor<small>All / Federal Hwy / MRR2 / Tun Razak</small></div>
+            <div class="filter-box">Analysis Period<small>Peak Hour / Daily / Annual</small></div>
+            <button class="button primary"><span class="button-icon">⌖</span>Run Analysis</button>
+          </div>
+        </div>
+
+        <!-- KPI row -->
+        <div class="bn-kpi-grid">
+          <article class="card" data-card data-severity="danger" data-keywords="critical segments 18 over capacity">
+            <div class="card-title">Critical Segments</div>
+            <div class="kpi-value danger">18</div>
+            <div class="kpi-row"><span class="status danger">Over capacity</span></div>
+          </article>
+          <article class="card" data-card data-severity="warning" data-keywords="average vc ratio 0.91 volume capacity">
+            <div class="card-title">Avg V/C Ratio</div>
+            <div class="kpi-value warning">0.91</div>
+            <div class="kpi-row">volume / capacity</div>
+          </article>
+          <article class="card" data-card data-severity="danger" data-keywords="los e f level of service 27 percent">
+            <div class="card-title">LOS E/F</div>
+            <div class="kpi-value danger">27<span>%</span></div>
+            <div class="kpi-row">of network segments</div>
+          </article>
+          <article class="card" data-card data-keywords="aadt growth 8.4 percent annual daily traffic">
+            <div class="card-title">AADT Growth</div>
+            <div class="kpi-value accent">+8.4<span>%</span></div>
+            <div class="kpi-row">year-on-year</div>
+          </article>
+          <article class="card" data-card data-keywords="capacity utilisation 88 percent">
+            <div class="card-title">Capacity Utilisation</div>
+            <div class="kpi-value warning">88<span>%</span></div>
+            <div class="kpi-row"><span class="status warning">Near limit</span></div>
+          </article>
+          <article class="card" data-card data-keywords="planning priority 12 corridors flagged">
+            <div class="card-title">Planning Priority</div>
+            <div class="kpi-value success">12</div>
+            <div class="kpi-row">corridors flagged</div>
+          </article>
+        </div>
+
+        <!-- Main grid -->
+        <div class="bn-main-grid">
+
+          <!-- Capacity hotspot map -->
+          <article class="card bn-map-card" data-card data-keywords="national capacity hotspots map federal highway mrr2 tun razak kuching vc ratio los aadt">
+            <!-- Leaflet map -->
+            <div id="bottleneck-real-map" style="position:absolute;inset:0;z-index:1"></div>
+
+            <!-- Road overlays (color = utilisation) -->
+            <div class="bn-road" style="left:5%;right:8%;top:20%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.18);transform:rotate(-5deg)"></div>
+            <div class="bn-road" style="left:10%;right:15%;top:40%;background:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.18);transform:rotate(3deg)"></div>
+            <div class="bn-road" style="left:5%;right:10%;top:65%;background:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.18);transform:rotate(-10deg)"></div>
+            <div class="bn-road" style="left:30%;right:35%;top:30%;background:#f97316;box-shadow:0 0 0 2px rgba(249,115,22,.18);transform:rotate(35deg)"></div>
+            <div class="bn-road" style="left:40%;right:20%;top:55%;background:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.18);transform:rotate(-30deg)"></div>
+
+            <!-- Capacity hotspot zones -->
+            <div class="bn-heatzone" style="left:52%;top:22%;width:180px;height:140px;background:radial-gradient(circle,rgba(239,68,68,.85),transparent 70%)"></div>
+            <div class="bn-heatzone" style="left:28%;top:45%;width:155px;height:125px;background:radial-gradient(circle,rgba(249,115,22,.85),transparent 70%)"></div>
+            <div class="bn-heatzone" style="left:66%;top:52%;width:170px;height:130px;background:radial-gradient(circle,rgba(245,158,11,.8),transparent 70%)"></div>
+
+            <!-- Bottleneck labels -->
+            <div class="bn-label" style="left:56%;top:19%">V/C &gt; 1.0</div>
+            <div class="bn-label" style="left:31%;top:42%">LOS E</div>
+            <div class="bn-label" style="left:68%;top:49%">AADT Growth</div>
+
+            <!-- Area labels -->
+            <div class="bn-area-label" style="left:46%;top:22%">Kuala Lumpur</div>
+            <div class="bn-area-label" style="left:40%;top:58%">Federal Highway</div>
+            <div class="bn-area-label" style="left:63%;top:38%">Ampang</div>
+
+            <!-- Floating legend -->
+            <div class="bn-map-legend card">
+              <div class="bn-legend-title">Capacity Level</div>
+              <div class="bn-legend-items">
+                <span class="bn-legend-item"><span class="bn-legend-dot" style="background:#ef4444"></span>Over (V/C &gt;1.0)</span>
+                <span class="bn-legend-item"><span class="bn-legend-dot" style="background:#f97316"></span>Critical (LOS E)</span>
+                <span class="bn-legend-item"><span class="bn-legend-dot" style="background:#f59e0b"></span>High (LOS D)</span>
+                <span class="bn-legend-item"><span class="bn-legend-dot" style="background:#22c55e"></span>Acceptable</span>
+              </div>
+            </div>
+
+            <!-- Map controls -->
+            <div class="map-controls">
+              <button class="map-btn is-active" data-map-action="layer" data-bn-layer="heatzone" aria-label="Capacity hotspots" aria-pressed="true">Hotspots</button>
+              <button class="map-btn is-active" data-map-action="layer" data-bn-layer="labels" aria-label="Bottleneck labels" aria-pressed="true">Labels</button>
+              <button class="map-btn" data-map-action="center" aria-label="Center map">⊹ Center</button>
+            </div>
+          </article>
+
+          <!-- Side panels -->
+          <div class="bn-side-grid">
+
+            <!-- Critical Segment Ranking -->
+            <article class="card" data-card data-keywords="critical segment ranking federal highway tun razak mrr2 kuching utilisation">
+              <div class="card-title">Critical Segment Ranking</div>
+              <div class="bn-rank-list">
+
+                <div class="bn-rank-item">
+                  <div class="bn-rank-top"><span>Federal Highway</span><span class="bn-rank-pct danger">98%</span></div>
+                  <div class="meter"><span class="danger" style="width:98%"></span></div>
+                </div>
+                <div class="bn-rank-item">
+                  <div class="bn-rank-top"><span>Jalan Tun Razak</span><span class="bn-rank-pct danger">94%</span></div>
+                  <div class="meter"><span class="danger" style="width:94%"></span></div>
+                </div>
+                <div class="bn-rank-item">
+                  <div class="bn-rank-top"><span>MRR2</span><span class="bn-rank-pct warning">89%</span></div>
+                  <div class="meter"><span class="warning" style="width:89%"></span></div>
+                </div>
+                <div class="bn-rank-item">
+                  <div class="bn-rank-top"><span>Jalan Kuching</span><span class="bn-rank-pct warning">83%</span></div>
+                  <div class="meter"><span class="amber" style="width:83%"></span></div>
+                </div>
+
+              </div>
+            </article>
+
+            <!-- Capacity Indicators -->
+            <article class="card" data-card data-keywords="capacity indicators aadt lane count los vc ratio road growth">
+              <div class="card-title">Capacity Indicators</div>
+              <div class="bn-indicators">
+                <div class="bn-indicator-row"><b>AADT</b><span class="bn-indicator-val">1.82M</span></div>
+                <div class="bn-indicator-row"><b>Lane Count</b><span class="bn-indicator-val">2,438</span></div>
+                <div class="bn-indicator-row"><b>LOS Assessment</b><span class="bn-indicator-val danger">E / F</span></div>
+                <div class="bn-indicator-row"><b>V/C Ratio</b><span class="bn-indicator-val warning">0.91</span></div>
+                <div class="bn-indicator-row"><b>Road Growth Trend</b><span class="bn-indicator-val accent">+8.4%</span></div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Bottom grid -->
+        <div class="bn-bottom-grid">
+
+          <!-- Road Planning Priority -->
+          <article class="card" data-card data-keywords="road planning priority corridor federal tun razak mrr2 kuching high medium">
+            <div class="card-title">Road Planning Priority</div>
+            <table class="bn-table">
+              <thead>
+                <tr><th>Corridor</th><th>V/C</th><th>Priority</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Federal Highway</td><td>1.04</td><td><span class="status danger">High</span></td></tr>
+                <tr><td>Jalan Tun Razak</td><td>0.98</td><td><span class="status danger">High</span></td></tr>
+                <tr><td>MRR2</td><td>0.89</td><td><span class="status warning">Medium</span></td></tr>
+                <tr><td>Jalan Kuching</td><td>0.83</td><td><span class="status warning">Medium</span></td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <!-- Scenario Simulation Impact -->
+          <article class="card" data-card data-keywords="scenario simulation lane addition smart signals road upgrade public transport demand">
+            <div class="card-title">Scenario Simulation Impact</div>
+            <table class="bn-table">
+              <thead>
+                <tr><th>Scenario</th><th>Benefit</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Lane Addition</td><td><span class="status success">&#8209;18% Delay</span></td></tr>
+                <tr><td>Smart Signals</td><td><span class="status success">&#8209;12% Queue</span></td></tr>
+                <tr><td>Road Upgrade</td><td><span class="status blue">+22% Capacity</span></td></tr>
+                <tr><td>Public Transport Shift</td><td><span class="status blue">&#8209;9% Demand</span></td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <!-- Capacity Trend -->
+          <article class="card" data-card data-keywords="capacity trend utilisation over years annual growth">
+            <div class="card-title">Capacity Trend (Annual)</div>
+            <div class="bn-bar-chart">
+              <div class="bn-bar-wrap">
+                <span class="bn-bar-label">55%</span>
+                <div class="bn-bar" style="height:55%;background:var(--success)"></div>
+                <span class="bn-bar-year">2018</span>
+              </div>
+              <div class="bn-bar-wrap">
+                <span class="bn-bar-label">68%</span>
+                <div class="bn-bar" style="height:68%;background:var(--success)"></div>
+                <span class="bn-bar-year">2019</span>
+              </div>
+              <div class="bn-bar-wrap">
+                <span class="bn-bar-label">75%</span>
+                <div class="bn-bar" style="height:75%;background:var(--lime)"></div>
+                <span class="bn-bar-year">2020</span>
+              </div>
+              <div class="bn-bar-wrap">
+                <span class="bn-bar-label">82%</span>
+                <div class="bn-bar" style="height:82%;background:var(--amber)"></div>
+                <span class="bn-bar-year">2021</span>
+              </div>
+              <div class="bn-bar-wrap">
+                <span class="bn-bar-label">88%</span>
+                <div class="bn-bar" style="height:88%;background:var(--warning)"></div>
+                <span class="bn-bar-year">2022</span>
+              </div>
+              <div class="bn-bar-wrap">
+                <span class="bn-bar-label">94%</span>
+                <div class="bn-bar" style="height:94%;background:var(--danger)"></div>
+                <span class="bn-bar-year">2023</span>
+              </div>
+              <div class="bn-bar-wrap">
+                <span class="bn-bar-label">99%</span>
+                <div class="bn-bar" style="height:99%;background:var(--critical)"></div>
+                <span class="bn-bar-year">2024</span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Bottleneck &amp; Capacity Utilisation dashboard.</span>
+          <span>Analysis run 07/12/2021 11:55 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js?v=20260610-8"></script>
+</body>
+</html>
