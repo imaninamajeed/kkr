@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Smart Traffic Light Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="smart">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar"><span class="icon">‹</span></button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item active" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="#"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar"><span class="collapse-label">Collapse</span><span class="icon">‹</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search junction, phase, approach, LOS..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head"><b>Notifications</b><button class="ghost-button" data-action="mark-notifications-read">Mark read</button></div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>High delay detected</b><small>Junction 107 average delay at 42s</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Queue building</b><small>Jalan Tun Perak approach at 390m</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Signal feed healthy</b><small>515 junctions reporting</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Signal Operator</small></div></div>
+        </div>
+      </header>
+
+      <section class="content smart-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Smart Traffic Light</div>
+            <h1>Smart Traffic Light Dashboard</h1>
+            <p class="subtitle">Junction delay, queue, phase performance and signal efficiency monitoring.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box" id="date-filter">10 Jun 2026, Wed<small>11:30 AM</small></div>
+            <div class="filter-box" id="zone-filter"><span>⌖</span> Junction 107<small>Jalan Tun Perak / Leboh Ampang</small></div>
+            <div class="popover-wrap">
+              <button class="button primary" data-action="toggle-filters"><span class="button-icon">▽</span>Filters</button>
+              <div class="popover panel filters-panel" id="filters-panel" hidden>
+                <div class="panel-head"><b>Signal Filters</b><span class="muted-text">Local preview</span></div>
+                <label class="field">Junction
+                  <select id="zone-select">
+                    <option value="Junction 107">Junction 107</option>
+                    <option value="Junction 104">Junction 104</option>
+                    <option value="Junction 108">Junction 108</option>
+                    <option value="Junction 113">Junction 113</option>
+                    <option value="Junction 121">Junction 121</option>
+                    <option value="Junction 126">Junction 126</option>
+                    <option value="Junction 132">Junction 132</option>
+                    <option value="Junction 145">Junction 145</option>
+                    <option value="Junction 158">Junction 158</option>
+                    <option value="Junction 166">Junction 166</option>
+                    <option value="Junction 174">Junction 174</option>
+                    <option value="Junction 189">Junction 189</option>
+                  </select>
+                </label>
+                <label class="field">Session
+                  <select id="range-select">
+                    <option value="All Day">All Day</option>
+                    <option value="AM Peak">AM Peak</option>
+                    <option value="PM Peak">PM Peak</option>
+                  </select>
+                </label>
+                <div class="segmented" id="severity-filter" role="group" aria-label="Severity">
+                  <button class="selected" data-severity="all">All</button>
+                  <button data-severity="warning">Watch</button>
+                  <button data-severity="danger">Critical</button>
+                </div>
+                <div class="panel-actions">
+                  <button class="button" data-action="reset-filters">Reset</button>
+                  <button class="button primary" data-action="apply-filters">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="smart-kpi-grid">
+          <article class="card" data-card data-severity="danger" data-keywords="junction delay high average vehicle delay"><div class="card-title">Junction Delay <span class="info">i</span></div><div class="kpi-value danger">42<span>s</span></div><div class="kpi-row"><span class="status danger">High</span> average vehicle delay</div></article>
+          <article class="card" data-card data-severity="warning" data-keywords="queue length critical approach"><div class="card-title">Queue Length <span class="info">i</span></div><div class="kpi-value warning">390<span>m</span></div><div class="kpi-row">critical approach arm</div></article>
+          <article class="card" data-card data-keywords="phase performance active signal phases"><div class="card-title">Phase Performance <span class="info">i</span></div><div class="kpi-value accent">8</div><div class="kpi-row"><span class="status blue">Active</span> signal phases</div></article>
+          <article class="card" data-card data-keywords="signal efficiency cycle utilisation"><div class="card-title">Signal Efficiency <span class="info">i</span></div><div class="kpi-value success">84%</div><div class="kpi-row">cycle utilisation score</div></article>
+          <article class="card" data-card data-severity="warning" data-keywords="cycle failure risk oversaturated cycles"><div class="card-title">Cycle Failure Risk <span class="info">i</span></div><div class="kpi-value warning">12%</div><div class="kpi-row">oversaturated cycles</div></article>
+          <article class="card" data-card data-keywords="timing action phases review"><div class="card-title">Timing Action <span class="info">i</span></div><div class="kpi-value purple">4</div><div class="kpi-row">phases need review</div></article>
+        </div>
+
+        <div class="smart-main-grid">
+          <article class="card" data-card data-keywords="junction list location selected">
+            <div class="card-title">Junctions <span class="badge blue">515 online</span></div>
+            <div class="junction-summary">
+              <span><b>12</b> shown</span>
+              <span><b>3</b> critical</span>
+              <span><b>4</b> watch</span>
+            </div>
+            <div class="junction-list">
+              <button class="device-row is-selected" data-profile="Junction 107"><span class="panel-dot danger"></span><span><b>107 · Jalan Tun Perak / Leboh Ampang</b><small>3.148691, 101.696996 · High delay</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 104"><span class="panel-dot warning"></span><span><b>104 · Jalan Tun Perak / Jalan Raja Laut</b><small>3.150993, 101.695167 · Queue watch</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 108"><span class="panel-dot success"></span><span><b>108 · Jalan Tun Perak / Jalan H.S. Lee</b><small>Normal timing</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 113"><span class="panel-dot success"></span><span><b>113 · Jalan Gereja / Jalan Raja Chulan</b><small>Normal timing</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 121"><span class="panel-dot warning"></span><span><b>121 · Jalan Sultan Ismail / Jalan Ampang</b><small>3.157042, 101.711351 · PM peak queue</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 126"><span class="panel-dot danger"></span><span><b>126 · Jalan Pudu / Jalan Imbi</b><small>3.144826, 101.713716 · Split failure risk</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 132"><span class="panel-dot success"></span><span><b>132 · Jalan Raja Chulan / Jalan Bukit Bintang</b><small>3.148381, 101.708871 · Coordinated flow</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 145"><span class="panel-dot warning"></span><span><b>145 · Jalan Kuching / Jalan Ipoh</b><small>3.174982, 101.681912 · Heavy approach demand</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 158"><span class="panel-dot success"></span><span><b>158 · Jalan Bangsar / Jalan Maarof</b><small>3.128892, 101.679262 · Normal timing</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 166"><span class="panel-dot warning"></span><span><b>166 · Jalan Loke Yew / Jalan Chan Sow Lin</b><small>3.128219, 101.711046 · Queue watch</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 174"><span class="panel-dot danger"></span><span><b>174 · Jalan Cheras / Jalan Peel</b><small>3.132215, 101.726825 · High delay</small></span><i data-lucide="traffic-cone"></i></button>
+              <button class="device-row" data-profile="Junction 189"><span class="panel-dot success"></span><span><b>189 · Jalan Duta / Jalan Semantan</b><small>3.157826, 101.665219 · Stable corridor</small></span><i data-lucide="traffic-cone"></i></button>
+            </div>
+          </article>
+
+          <article class="card smart-map-card" data-card data-keywords="junction map signal location">
+            <div class="tdc-map-toolbar">
+              <div class="map-toggle" aria-label="Signal map controls">
+                <button class="selected" data-map-base="map" aria-pressed="true">Map</button>
+                <button data-map-base="satellite" aria-pressed="false">Satellite</button>
+              </div>
+              <div class="layer-stack">
+                <button class="layer-btn" data-map-action="center" aria-label="Center signal map"><i data-lucide="crosshair"></i></button>
+                <button class="layer-btn is-active" data-smart-layer="junctions" aria-label="Junction layer" aria-pressed="true"><i data-lucide="waypoints"></i></button>
+                <button class="layer-btn is-active" data-smart-layer="los" aria-label="LOS layer" aria-pressed="true"><i data-lucide="gauge"></i></button>
+              </div>
+            </div>
+            <div class="tdc-map smart-map">
+              <div id="smart-real-map" class="real-map" aria-label="Live smart traffic light junction map"></div>
+              <button class="tdc-pin smart-pin p1 danger is-selected" data-tooltip="Junction 107 · Delay 42s"><i data-lucide="traffic-cone"></i></button><span class="tdc-label lp1">107</span>
+              <button class="tdc-pin smart-pin p2 warning" data-tooltip="Junction 104 · Queue watch"><i data-lucide="traffic-cone"></i></button><span class="tdc-label lp2">104</span>
+              <button class="tdc-pin smart-pin p3" data-tooltip="Junction 108 · Normal"><i data-lucide="traffic-cone"></i></button><span class="tdc-label lp3">108</span>
+              <button class="tdc-pin smart-pin p4" data-tooltip="Junction 113 · Normal"><i data-lucide="traffic-cone"></i></button><span class="tdc-label lp4">113</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="smart-middle-grid">
+          <article class="card" data-card data-keywords="site graphic phase signal">
+            <div class="card-title"><span data-smart-site-title>107 · Site Graphic</span> <span class="badge blue" data-smart-site-phases>8 phases</span></div>
+            <div class="signal-site layout-cross" data-smart-site>
+              <div class="signal-core" data-smart-site-core>TCS 107<span>8 phases</span></div>
+              <div class="signal-road vertical"></div>
+              <div class="signal-road horizontal"></div>
+              <div class="signal-road diagonal"></div>
+              <div class="signal-road slip"></div>
+              <div class="signal-island"></div>
+              <div class="site-type" data-smart-site-type>Signalised cross junction</div>
+              <div class="phase-node n1">A</div><div class="phase-node n2">B</div><div class="phase-node n3">E</div><div class="phase-node n4">F</div>
+            </div>
+          </article>
+
+          <article class="card" data-card data-severity="danger" data-keywords="daily junction delay chart trend pattern">
+            <div class="card-title">21-Day Junction Delay <span class="badge danger">High</span></div>
+            <div class="chart smart-delay-chart" data-smart-delay-chart>
+              <div class="bar-wrap"><div class="bar warning" style="height: 58%;"></div><div class="x">01/06</div></div>
+              <div class="bar-wrap"><div class="bar warning" style="height: 63%;"></div><div class="x">02/06</div></div>
+              <div class="bar-wrap"><div class="bar warning" style="height: 52%;"></div><div class="x">03/06</div></div>
+              <div class="bar-wrap"><div class="bar danger" style="height: 69%;"></div><div class="x">04/06</div></div>
+              <div class="bar-wrap"><div class="bar danger" style="height: 75%;"></div><div class="x">05/06</div></div>
+              <div class="bar-wrap"><div class="bar warning" style="height: 65%;"></div><div class="x">06/06</div></div>
+              <div class="bar-wrap"><div class="bar danger" style="height: 85%;"></div><div class="x">07/06</div></div>
+              <div class="bar-wrap"><div class="bar danger" style="height: 79%;"></div><div class="x">08/06</div></div>
+              <div class="bar-wrap"><div class="bar warning" style="height: 70%;"></div><div class="x">09/06</div></div>
+              <div class="bar-wrap"><div class="bar danger" style="height: 92%;"></div><div class="x">10/06</div></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="smart-bottom-grid">
+          <article class="card" data-card data-keywords="phase performance green split">
+            <div class="card-title">Phase Performance</div>
+            <div class="phase-grid-card" data-smart-phase-grid>
+              <div class="phase-card"><b>Phase A</b><span>Green 38s · Split 16%</span></div>
+              <div class="phase-card"><b>Phase B</b><span>Green 42s · Split 18%</span></div>
+              <div class="phase-card"><b>Phase C</b><span>Green 32s · Split 14%</span></div>
+              <div class="phase-card"><b>Phase D</b><span>Green 45s · Split 19%</span></div>
+              <div class="phase-card warning"><b>Phase E</b><span>Queue high · review</span></div>
+              <div class="phase-card danger"><b>Phase F</b><span>Delay high · review</span></div>
+            </div>
+          </article>
+
+          <article class="card" data-card data-severity="danger" data-keywords="queue delay approach los">
+            <div class="card-title">Queue & Delay by Approach</div>
+            <table class="table">
+              <thead><tr><th>Approach</th><th>Queue</th><th>Delay</th><th>LOS</th></tr></thead>
+              <tbody>
+                <tr><td>Jalan Tun Perak</td><td>390m</td><td>42s</td><td><span class="badge warning">D</span></td></tr>
+                <tr><td>Leboh Ampang</td><td>210m</td><td>28s</td><td><span class="badge success">B</span></td></tr>
+                <tr><td>Jalan Raja Laut</td><td>340m</td><td>55s</td><td><span class="badge danger">E</span></td></tr>
+                <tr><td>Jalan Hang Lekiu</td><td>160m</td><td>22s</td><td><span class="badge success">B</span></td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-keywords="signal efficiency cycle utilisation lost time">
+            <div class="card-title">Signal Efficiency</div>
+            <table class="table">
+              <thead><tr><th>Metric</th><th>Status</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td>Cycle Utilisation</td><td><span class="badge success">Good</span></td><td>84%</td></tr>
+                <tr><td>Lost Time</td><td><span class="badge warning">Watch</span></td><td>16s</td></tr>
+                <tr><td>Cycle Failure</td><td><span class="badge warning">Watch</span></td><td>12%</td></tr>
+                <tr><td>Recommended Action</td><td><span class="badge purple">Optimise</span></td><td>Phase E/F</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+
+        <footer class="footer">
+          <span>© 2026 Kementerian Kerja Raya Malaysia. Smart Traffic Light dashboard.</span>
+          <span>Data as of 10/06/2026 11:30 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-9"></script>
+</body>
+</html>

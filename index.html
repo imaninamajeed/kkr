@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Executive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="executive">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar">
+          <span class="icon">‹</span>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="#"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar">
+          <span class="collapse-label">Collapse</span><span class="icon">‹</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search anything..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head">
+                <b>Notifications</b>
+                <button class="ghost-button" data-action="mark-notifications-read">Mark read</button>
+              </div>
+              <button class="panel-item unread">
+                <span class="panel-dot danger"></span>
+                <span><b>Incident spike detected</b><small>18 more incidents than yesterday</small></span>
+              </button>
+              <button class="panel-item unread">
+                <span class="panel-dot warning"></span>
+                <span><b>Evening rush alert</b><small>Time lost projected at +24 min</small></span>
+              </button>
+              <button class="panel-item">
+                <span class="panel-dot success"></span>
+                <span><b>Data pipeline healthy</b><small>All national zones synced</small></span>
+              </button>
+            </div>
+          </div>
+          <div class="admin">
+            <div class="avatar">A</div>
+            <div><b>admin</b><small>Administrator</small></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">National Intelligence Traffic Management Centre</div>
+            <h1>Executive Dashboard</h1>
+            <p class="subtitle">Real-time overview of national traffic conditions</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box" id="date-filter">09 Jun 2026, Tue<small>10:49 AM</small></div>
+            <div class="filter-box" id="zone-filter"><span>⌖</span> All Zones<small>National Overview</small></div>
+            <div class="popover-wrap">
+              <button class="button primary" data-action="toggle-filters"><span class="button-icon">▽</span>Filters</button>
+              <div class="popover panel filters-panel" id="filters-panel" hidden>
+                <div class="panel-head"><b>Dashboard Filters</b><span class="muted-text">Local preview</span></div>
+                <label class="field">Zone
+                  <select id="zone-select">
+                    <option value="All Zones">All Zones</option>
+                    <option value="Northern Corridor">Northern Corridor</option>
+                    <option value="Central Klang Valley">Central Klang Valley</option>
+                    <option value="Southern Gateway">Southern Gateway</option>
+                    <option value="East Coast">East Coast</option>
+                  </select>
+                </label>
+                <label class="field">Time Range
+                  <select id="range-select">
+                    <option value="Today">Today</option>
+                    <option value="Last 7 Days">Last 7 Days</option>
+                    <option value="This Month">This Month</option>
+                  </select>
+                </label>
+                <div class="segmented" id="severity-filter" role="group" aria-label="Severity">
+                  <button class="selected" data-severity="all">All</button>
+                  <button data-severity="warning">Moderate</button>
+                  <button data-severity="danger">High</button>
+                </div>
+                <div class="panel-actions">
+                  <button class="button" data-action="reset-filters">Reset</button>
+                  <button class="button primary" data-action="apply-filters">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="card" data-card data-keywords="national traffic health index good yesterday score">
+            <div class="card-title">National Traffic Health Index <span class="info">i</span></div>
+            <svg class="spark" viewBox="0 0 120 50" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="4" points="0,30 35,30 45,18 55,44 65,6 73,38 82,20 90,30 120,30"/></svg>
+            <div class="kpi-value success">72 <span>/100</span></div>
+            <div class="kpi-row"><span class="status success">Good</span><span>↑ 6 vs yesterday</span></div>
+            <div class="scale"><span class="pointer"></span></div>
+            <div class="scale-label"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </article>
+
+          <article class="card" data-card data-severity="warning" data-keywords="congestion summary moderate smooth heavy severe">
+            <div class="card-title">Congestion Summary <span class="info">i</span></div>
+            <div class="kpi-value warning">24.1% <span class="status warning">Moderate</span></div>
+            <div class="kpi-row">↑ 3.4% vs yesterday</div>
+            <div class="mini-stats">
+              <div class="mini-stat success"><b>39.2%</b><span>Smooth</span></div>
+              <div class="mini-stat warning"><b>35.6%</b><span>Moderate</span></div>
+              <div class="mini-stat danger"><b>21.1%</b><span>Heavy</span></div>
+              <div class="mini-stat critical"><b>4.1%</b><span>Severe</span></div>
+            </div>
+          </article>
+
+          <article class="card" data-card data-severity="danger" data-keywords="incident summary accident hazard road closure high">
+            <div class="card-title">Incident Summary <span class="info">i</span></div>
+            <div class="kpi-value danger">128 <span class="status danger">High</span></div>
+            <div class="kpi-row">↑ 18 vs yesterday</div>
+            <div class="mini-stats">
+              <div class="mini-stat danger"><b>45</b><span>Accident</span></div>
+              <div class="mini-stat warning"><b>31</b><span>Hazard</span></div>
+              <div class="mini-stat purple"><b>22</b><span>Closure</span></div>
+              <div class="mini-stat accent"><b>30</b><span>Others</span></div>
+            </div>
+          </article>
+
+          <article class="card" data-card data-keywords="sustainability co2 emission fuel saved time saved">
+            <div class="card-title">Sustainability KPI <span class="info">i</span></div>
+            <div class="kpi-mark success">♧</div>
+            <div class="kpi-value success">2.48 <span>kt</span></div>
+            <div class="kpi-row">CO₂ Emission Today</div>
+            <div class="mini-stats two-cols">
+              <div class="mini-stat success"><b>8.21 kL</b><span>Fuel Saved</span></div>
+              <div class="mini-stat success"><b>12,340 h</b><span>Time Saved</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="card large los-card" data-card data-keywords="level of service los roads 2026">
+            <div class="card-title">Level of Service (LOS) <span><span class="info">i</span> 2026 YTD</span></div>
+            <div class="los-head">
+              <div>
+                <div class="kpi-value success">71%</div>
+                <p class="subtitle">A-C operating condition</p>
+              </div>
+              <span class="status success">Network Stable</span>
+            </div>
+            <div class="los-distribution" aria-label="LOS distribution for 2026">
+              <div class="los-row"><span class="los-grade success">A</span><div class="meter"><span class="success w-26"></span></div><b>26%</b></div>
+              <div class="los-row"><span class="los-grade lime">B</span><div class="meter"><span class="lime w-24"></span></div><b>24%</b></div>
+              <div class="los-row"><span class="los-grade amber">C</span><div class="meter"><span class="amber w-21"></span></div><b>21%</b></div>
+              <div class="los-row"><span class="los-grade warning">D</span><div class="meter"><span class="warning w-16"></span></div><b>16%</b></div>
+              <div class="los-row"><span class="los-grade danger">E</span><div class="meter"><span class="danger w-9"></span></div><b>9%</b></div>
+              <div class="los-row"><span class="los-grade critical">F</span><div class="meter"><span class="critical w-4"></span></div><b>4%</b></div>
+            </div>
+            <p class="subtitle">Total monitored corridors: 742 · Worst LOS concentrated in peak urban radial routes</p>
+          </article>
+
+          <article class="card large vehicle-distribution-card" data-card data-keywords="vehicle class distribution motorcars taxis vans lorries buses motorcycles scooters">
+            <div class="card-title">Vehicle Class Distribution <span class="badge">Today</span></div>
+            <div class="donut-layout">
+              <div class="donut"><div class="donut-center"><span>Total</span>1,246,394<span>Vehicles</span></div></div>
+              <div class="legend vehicle-legend">
+                <div class="legend-row vehicle-legend-row"><span class="class-chip blue">C1</span><span>Cars<small>2.30-5.00 m</small></span><b>53.6%</b><span>667,201</span></div>
+                <div class="legend-row vehicle-legend-row"><span class="class-chip green">C2</span><span>Vans / MPVs<small>5.00-5.50 m</small></span><b>23.4%</b><span>291,887</span></div>
+                <div class="legend-row vehicle-legend-row"><span class="class-chip orange">C3</span><span>Light lorries<small>5.50-8.00 m</small></span><b>12.7%</b><span>158,288</span></div>
+                <div class="legend-row vehicle-legend-row"><span class="class-chip purple">C4</span><span>Heavy lorries<small>&gt;12.5 m</small></span><b>5.2%</b><span>64,995</span></div>
+                <div class="legend-row vehicle-legend-row"><span class="class-chip pink">C5</span><span>Buses<small>8.00-12.5 m</small></span><b>3.6%</b><span>44,790</span></div>
+                <div class="legend-row vehicle-legend-row"><span class="class-chip rose">C6</span><span>Motorcycles<small>0.00-2.30 m</small></span><b>1.5%</b><span>18,233</span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card large social-category-card" data-card data-keywords="tweets category accident hazard road closure traffic general 2026">
+            <div class="card-title">Tweets by Category <span>2026 YTD</span></div>
+            <div class="social-total">
+              <div><b>184,920</b><span>classified posts</span></div>
+            </div>
+            <div class="category-list" aria-label="Tweets by category in 2026">
+              <div class="category-row"><span class="dot blue"></span><span>Traffic congestion</span><div class="meter"><span class="accent w-38"></span></div><b>70.2k</b></div>
+              <div class="category-row"><span class="dot rose"></span><span>Accident reports</span><div class="meter"><span class="danger w-22"></span></div><b>40.6k</b></div>
+              <div class="category-row"><span class="dot orange"></span><span>Road hazards</span><div class="meter"><span class="warning w-17"></span></div><b>31.4k</b></div>
+              <div class="category-row"><span class="dot purple"></span><span>Road closures</span><div class="meter"><span class="purple w-13"></span></div><b>24.0k</b></div>
+              <div class="category-row"><span class="dot green"></span><span>Public transport</span><div class="meter"><span class="success w-7"></span></div><b>13.3k</b></div>
+              <div class="category-row"><span class="dot cyan"></span><span>General mobility</span><div class="meter"><span class="cyan w-3"></span></div><b>5.4k</b></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="card large heatmap-card" data-card data-keywords="hourly congestion level last 7 days heatmap">
+            <div class="card-title">Hourly Congestion Level (Last 7 Days) <span class="info">i</span></div>
+            <div class="heatmap" id="heatmap"></div>
+            <div class="heat-legend">
+              <span><i class="legend-box smooth"></i>Smooth</span>
+              <span><i class="legend-box mod"></i>Moderate</span>
+              <span><i class="legend-box heavy"></i>Heavy</span>
+              <span><i class="legend-box severe"></i>Severe</span>
+            </div>
+          </article>
+
+          <article class="card large" data-card data-severity="danger" data-keywords="rush hour time lost morning evening">
+            <div class="card-title">Rush Hour Time Lost <span>2026, W24</span></div>
+            <div class="gauge-grid">
+              <div class="gauge-box"><b>Morning (7AM - 10AM)</b><div class="gauge"><div class="needle"></div></div><div class="gauge-value">+ 18<span>min</span></div></div>
+              <div class="gauge-box"><b>Evening (5PM - 8PM)</b><div class="gauge"><div class="needle"></div></div><div class="gauge-value">+ 24<span>min</span></div></div>
+            </div>
+            <button class="button full-width" data-action="show-history"><span class="button-icon">↻</span>View Historical Data</button>
+          </article>
+
+          <article class="card large monthly-card" data-card data-keywords="congestion level by month year 2026">
+            <div class="card-title">Congestion Level by Month <span>2026</span></div>
+            <div class="chart monthly">
+              <div class="bar-wrap"><span class="bar-value">22%</span><div class="bar success h-52"></div><div class="x">Jan</div></div>
+              <div class="bar-wrap"><span class="bar-value">23%</span><div class="bar success h-55"></div><div class="x">Feb</div></div>
+              <div class="bar-wrap"><span class="bar-value">26%</span><div class="bar lime h-61"></div><div class="x">Mar</div></div>
+              <div class="bar-wrap"><span class="bar-value">30%</span><div class="bar amber h-70"></div><div class="x">Apr</div></div>
+              <div class="bar-wrap"><span class="bar-value">31%</span><div class="bar amber h-74"></div><div class="x">May</div></div>
+              <div class="bar-wrap"><span class="bar-value">35%</span><div class="bar warning h-82"></div><div class="x">Jun</div></div>
+              <div class="bar-wrap projected"><span class="bar-value">34%</span><div class="bar warning h-79"></div><div class="x">Jul</div></div>
+              <div class="bar-wrap projected"><span class="bar-value">35%</span><div class="bar warning h-83"></div><div class="x">Aug</div></div>
+              <div class="bar-wrap projected"><span class="bar-value">37%</span><div class="bar danger h-88"></div><div class="x">Sep</div></div>
+              <div class="bar-wrap projected"><span class="bar-value">40%</span><div class="bar danger h-94"></div><div class="x">Oct</div></div>
+              <div class="bar-wrap projected"><span class="bar-value">41%</span><div class="bar danger h-97"></div><div class="x">Nov</div></div>
+              <div class="bar-wrap projected"><span class="bar-value">39%</span><div class="bar danger h-92"></div><div class="x">Dec</div></div>
+            </div>
+            <p class="subtitle">Jan-Jun actual · Jul-Dec projected trend</p>
+          </article>
+        </div>
+
+        <div class="bottom-grid">
+          <article class="card bottom-card" data-card data-severity="warning" data-keywords="zone congestion level yesterday">
+            <div class="card-title">Zone Congestion Level <span>10:49</span></div>
+            <div class="kpi-value warning">24.1%</div>
+            <div class="line-panel"><svg viewBox="0 0 260 80" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="3" points="0,46 30,52 60,48 90,58 120,36 150,44 180,25 210,42 240,38 260,50"/></svg></div>
+            <p class="subtitle">vs yesterday ↑ 3.4%</p>
+          </article>
+          <article class="card bottom-card danger-line" data-card data-severity="danger" data-keywords="traffic jam count yesterday">
+            <div class="card-title">Traffic Jam Count <span>10:49</span></div>
+            <div class="kpi-value danger">186</div>
+            <div class="line-panel"><svg viewBox="0 0 260 80" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="3" points="0,55 30,58 60,56 90,55 120,44 150,38 180,20 210,42 240,34 260,43"/></svg></div>
+            <p class="subtitle">vs yesterday ↑ 26</p>
+          </article>
+          <article class="card bottom-card" data-card data-severity="warning" data-keywords="rush hour congestion morning evening">
+            <div class="card-title">Rush Hour Congestion <span>2026, W24</span></div>
+            <div class="split-metric">
+              <div><div class="kpi-value warning">18.6%</div><p class="subtitle">Morning</p></div>
+              <div><div class="kpi-value danger">22.7%</div><p class="subtitle">Evening</p></div>
+            </div>
+          </article>
+          <article class="card bottom-card danger-line" data-card data-severity="danger" data-keywords="highest congestion level december">
+            <div class="card-title">Highest Congestion Level <span>Nov 2026</span></div>
+            <div class="kpi-value danger">28.9%</div>
+            <div class="line-panel"><svg viewBox="0 0 260 80" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="3" points="0,54 30,48 60,56 90,40 120,55 150,26 180,52 210,49 240,56 260,58"/></svg></div>
+          </article>
+          <article class="card bottom-card success-line" data-card data-keywords="lowest congestion level january">
+            <div class="card-title">Lowest Congestion Level <span>Jan 2026</span></div>
+            <div class="kpi-value success">8.4%</div>
+            <div class="line-panel"><svg viewBox="0 0 260 80" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="3" points="0,48 30,56 60,45 90,42 120,56 150,20 180,40 210,52 240,46 260,62"/></svg></div>
+          </article>
+        </div>
+
+        <footer class="footer">
+          <span>© 2026 Kementerian Kerja Raya Malaysia. All rights reserved.</span>
+          <span>Data as of 09/06/2026 10:49 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-5"></script>
+</body>
+</html>

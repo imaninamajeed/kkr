@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC Operation Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="operation">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar">
+          <span class="icon">‹</span>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item active" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="#"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⚙</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar">
+          <span class="collapse-label">Collapse</span><span class="icon">‹</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search road, incident, bus, junction..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head">
+                <b>Notifications</b>
+                <button class="ghost-button" data-action="mark-notifications-read">Mark read</button>
+              </div>
+              <button class="panel-item unread"><span class="panel-dot danger"></span><span><b>Accident escalation</b><small>Jalan Pudu Lama requires dispatch</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Queue build-up</b><small>6.4 km on top corridor</small></span></button>
+              <button class="panel-item"><span class="panel-dot success"></span><span><b>Device overlays active</b><small>TDC, junction, bus and traffic layers online</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Operator</small></div></div>
+        </div>
+      </header>
+
+      <section class="content operation-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">National Intelligence Traffic Management Centre</div>
+            <h1>Operation Dashboard</h1>
+            <p class="subtitle">Live congestion, incident alerts, queue, delay, hotspots and operator action control view.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box" id="date-filter">07 Dec 2021, Tue<small>11:30 AM</small></div>
+            <div class="filter-box" id="zone-filter"><span>⌖</span> Kuala Lumpur<small>Operational Zone</small></div>
+            <div class="popover-wrap">
+              <button class="button primary" data-action="toggle-filters"><span class="button-icon">▽</span>Filters</button>
+              <div class="popover panel filters-panel" id="filters-panel" hidden>
+                <div class="panel-head"><b>Operation Filters</b><span class="muted-text">Local preview</span></div>
+                <label class="field">Zone
+                  <select id="zone-select">
+                    <option value="Kuala Lumpur">Kuala Lumpur</option>
+                    <option value="Central Klang Valley">Central Klang Valley</option>
+                    <option value="Ampang">Ampang</option>
+                    <option value="Bangsar">Bangsar</option>
+                  </select>
+                </label>
+                <label class="field">Time Range
+                  <select id="range-select">
+                    <option value="Live">Live</option>
+                    <option value="Today">Today</option>
+                    <option value="Last 7 Days">Last 7 Days</option>
+                  </select>
+                </label>
+                <div class="segmented" id="severity-filter" role="group" aria-label="Severity">
+                  <button class="selected" data-severity="all">All</button>
+                  <button data-severity="warning">Moderate</button>
+                  <button data-severity="danger">High</button>
+                </div>
+                <div class="panel-actions">
+                  <button class="button" data-action="reset-filters">Reset</button>
+                  <button class="button primary" data-action="apply-filters">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="operation-kpi-grid">
+          <article class="card" data-card data-severity="warning" data-keywords="live congestion moderate zone average"><div class="card-title">Live Congestion <span class="info">i</span></div><div class="kpi-value warning">31%</div><div class="kpi-row"><span class="status warning">Moderate</span> zone average</div></article>
+          <article class="card" data-card data-severity="danger" data-keywords="incident alert critical action"><div class="card-title">Incident Alert <span class="info">i</span></div><div class="kpi-value danger">24</div><div class="kpi-row"><span class="status danger">8 critical</span> require action</div></article>
+          <article class="card" data-card data-keywords="queue length top corridor jalan pudu"><div class="card-title">Queue Length <span class="info">i</span></div><div class="kpi-value accent">6.4 km</div><div class="kpi-row"><span class="status blue">Top corridor</span> Jalan Pudu</div></article>
+          <article class="card" data-card data-severity="danger" data-keywords="average delay rush hour travel loss"><div class="card-title">Average Delay <span class="info">i</span></div><div class="kpi-value danger">+18 min</div><div class="kpi-row">rush-hour travel loss</div></article>
+          <article class="card" data-card data-severity="warning" data-keywords="hotspots active congestion clusters"><div class="card-title">Hotspots <span class="info">i</span></div><div class="kpi-value warning">17</div><div class="kpi-row">active congestion clusters</div></article>
+          <article class="card" data-card data-keywords="operator action response tasks"><div class="card-title">Operator Action <span class="info">i</span></div><div class="kpi-value success">12/18</div><div class="kpi-row"><span class="status success">In progress</span> response tasks</div></article>
+        </div>
+
+        <div class="operation-main-grid">
+          <article class="card operation-map-card hide-traffic" data-card data-keywords="map live road incident bus junction traffic twitter layers">
+            <div class="map-top">
+              <div class="map-toggle" aria-label="Map base layer">
+                <button class="selected" data-map-base="map" aria-pressed="true">Map</button>
+                <button data-map-base="satellite" aria-pressed="false">Satellite</button>
+              </div>
+              <div class="layer-stack">
+                <button class="layer-btn" data-map-action="fullscreen" aria-label="Fullscreen map"><i data-lucide="maximize-2"></i></button>
+                <button class="layer-btn" data-map-action="center" aria-label="Center map"><i data-lucide="crosshair"></i></button>
+                <button class="layer-btn is-active" data-map-layer="roads" aria-label="Road layers" aria-pressed="true"><i data-lucide="route"></i></button>
+                <button class="layer-btn" data-map-layer="traffic" aria-label="Traffic layer" aria-pressed="false"><i data-lucide="traffic-cone"></i></button>
+                <button class="layer-btn is-active" data-map-layer="social" aria-label="Social layer" aria-pressed="true"><i data-lucide="messages-square"></i></button>
+                <button class="layer-btn is-active" data-map-layer="junction" aria-label="Junction layer" aria-pressed="true"><i data-lucide="waypoints"></i></button>
+                <button class="layer-btn is-active" data-map-layer="bus" aria-label="Bus layer" aria-pressed="true"><i data-lucide="bus"></i></button>
+              </div>
+            </div>
+            <div class="operation-map">
+              <div id="real-map" class="real-map" aria-label="Live Kuala Lumpur map"></div>
+              <div id="google-map" class="google-map" aria-label="Google traffic map"></div>
+              <svg class="mock-traffic-layer traffic-layer" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+                <path class="traffic-flow smooth" d="M30 145 C170 110, 300 130, 440 165 S760 205, 965 155" />
+                <path class="traffic-flow moderate" d="M60 310 C210 265, 360 285, 505 315 S760 375, 940 330" />
+                <path class="traffic-flow heavy" d="M180 455 C315 390, 455 410, 600 468 S790 505, 930 455" />
+                <path class="traffic-flow severe" d="M120 365 C230 300, 310 235, 420 205 S585 220, 700 170" />
+                <path class="traffic-flow moderate" d="M570 120 C590 235, 640 330, 735 410 S865 485, 955 540" />
+              </svg>
+              <div class="map-label ml1">Kuala Lumpur</div><div class="map-label ml2">Ampang</div><div class="map-label ml3">Bangsar</div>
+              <span class="marker traffic-layer m1"><i data-lucide="octagon-alert"></i></span><span class="marker traffic-layer m2"><i data-lucide="triangle-alert"></i></span>
+              <span class="marker asset-marker bus-marker bus-layer m3" role="button" tabindex="0" aria-label="Bus stop KJ14 Pasar Seni, 6 minute headway, on time" data-asset-type="Bus stop" data-asset-name="KJ14 Pasar Seni" data-asset-status="On time" data-asset-detail="6 min headway"><i data-lucide="bus"></i></span>
+              <span class="social-marker social-layer facebook m4" role="button" tabindex="0" aria-label="Facebook social signal, 24 posts, collision reports" data-platform="Facebook" data-signal="Collision reports" data-tone="High"><i data-lucide="message-circle"></i><small>24</small></span>
+              <span class="social-marker social-layer x-social m9" role="button" tabindex="0" aria-label="X social signal, 61 posts, heavy queue" data-platform="X" data-signal="Heavy queue" data-tone="Critical"><i data-lucide="radio"></i><small>61</small></span>
+              <span class="social-marker social-layer youtube m10" role="button" tabindex="0" aria-label="YouTube social signal, 8 videos, road closure footage" data-platform="YouTube" data-signal="Road closure footage" data-tone="Medium"><i data-lucide="video"></i><small>8</small></span>
+              <span class="social-marker social-layer facebook m11" role="button" tabindex="0" aria-label="Facebook social signal, 12 posts, flooded shoulder" data-platform="Facebook" data-signal="Flooded shoulder" data-tone="Medium"><i data-lucide="message-circle"></i><small>12</small></span>
+              <span class="social-marker social-layer x-social m12" role="button" tabindex="0" aria-label="X social signal, 37 posts, slow traffic" data-platform="X" data-signal="Slow traffic" data-tone="High"><i data-lucide="radio"></i><small>37</small></span>
+              <span class="social-marker social-layer youtube m13" role="button" tabindex="0" aria-label="YouTube social signal, 5 videos, stalled vehicle clip" data-platform="YouTube" data-signal="Stalled vehicle clip" data-tone="Low"><i data-lucide="video"></i><small>5</small></span>
+              <span class="social-marker social-layer facebook m14" role="button" tabindex="0" aria-label="Facebook social signal, 18 posts, signal outage" data-platform="Facebook" data-signal="Signal outage" data-tone="High"><i data-lucide="message-circle"></i><small>18</small></span>
+              <span class="social-marker social-layer x-social m15" role="button" tabindex="0" aria-label="X social signal, 44 posts, lane blockage" data-platform="X" data-signal="Lane blockage" data-tone="Critical"><i data-lucide="radio"></i><small>44</small></span>
+              <span class="social-marker social-layer youtube m16" role="button" tabindex="0" aria-label="YouTube social signal, 11 videos, congestion footage" data-platform="YouTube" data-signal="Congestion footage" data-tone="Medium"><i data-lucide="video"></i><small>11</small></span>
+              <span class="social-marker social-layer facebook m17" role="button" tabindex="0" aria-label="Facebook social signal, 9 posts, bus delay" data-platform="Facebook" data-signal="Bus delay" data-tone="Low"><i data-lucide="message-circle"></i><small>9</small></span>
+              <span class="social-marker social-layer x-social m18" role="button" tabindex="0" aria-label="X social signal, 28 posts, detour chatter" data-platform="X" data-signal="Detour chatter" data-tone="Medium"><i data-lucide="radio"></i><small>28</small></span>
+              <span class="social-marker social-layer youtube m19" role="button" tabindex="0" aria-label="YouTube social signal, 7 videos, dashcam reports" data-platform="YouTube" data-signal="Dashcam reports" data-tone="Low"><i data-lucide="video"></i><small>7</small></span>
+              <span class="marker traffic-layer m5"><i data-lucide="car"></i></span>
+              <span class="marker asset-marker junction-marker junction-layer m6" role="button" tabindex="0" aria-label="Junction J-204 Jalan Tun Razak, adaptive timing active, 81 percent flow" data-asset-type="Junction" data-asset-name="J-204 Tun Razak" data-asset-status="Adaptive timing" data-asset-detail="81% flow"><i data-lucide="waypoints"></i></span>
+              <span class="marker traffic-layer m7"><i data-lucide="triangle-alert"></i></span><span class="marker traffic-layer m8"><i data-lucide="octagon-alert"></i></span>
+              <span class="marker asset-marker bus-marker bus-layer m20" role="button" tabindex="0" aria-label="Bus stop B112 Bukit Bintang, crowded platform, 4 minute headway" data-asset-type="Bus stop" data-asset-name="B112 Bukit Bintang" data-asset-status="Crowded" data-asset-detail="4 min headway"><i data-lucide="bus-front"></i></span>
+              <span class="marker asset-marker bus-marker bus-layer m21" role="button" tabindex="0" aria-label="Bus stop B209 Ampang Park, delayed service, 12 minute headway" data-asset-type="Bus stop" data-asset-name="B209 Ampang Park" data-asset-status="Delayed" data-asset-detail="12 min headway"><i data-lucide="bus"></i></span>
+              <span class="marker asset-marker bus-marker bus-layer m22" role="button" tabindex="0" aria-label="Bus stop B318 Bangsar, normal service, 7 minute headway" data-asset-type="Bus stop" data-asset-name="B318 Bangsar" data-asset-status="Normal" data-asset-detail="7 min headway"><i data-lucide="bus-front"></i></span>
+              <span class="marker asset-marker bus-marker bus-layer m23" role="button" tabindex="0" aria-label="Bus stop B421 Chow Kit, bunching detected, 3 minute headway" data-asset-type="Bus stop" data-asset-name="B421 Chow Kit" data-asset-status="Bunching" data-asset-detail="3 min headway"><i data-lucide="bus"></i></span>
+              <span class="marker asset-marker junction-marker junction-layer m24" role="button" tabindex="0" aria-label="Junction J-118 Jalan Pudu, queue priority active, 68 percent flow" data-asset-type="Junction" data-asset-name="J-118 Jalan Pudu" data-asset-status="Queue priority" data-asset-detail="68% flow"><i data-lucide="git-fork"></i></span>
+              <span class="marker asset-marker junction-marker junction-layer m25" role="button" tabindex="0" aria-label="Junction J-332 Ampang, signal fault watch, 54 percent flow" data-asset-type="Junction" data-asset-name="J-332 Ampang" data-asset-status="Fault watch" data-asset-detail="54% flow"><i data-lucide="waypoints"></i></span>
+              <span class="marker asset-marker junction-marker junction-layer m26" role="button" tabindex="0" aria-label="Junction J-407 Bangsar, green wave active, 88 percent flow" data-asset-type="Junction" data-asset-name="J-407 Bangsar" data-asset-status="Green wave" data-asset-detail="88% flow"><i data-lucide="git-merge"></i></span>
+              <span class="marker asset-marker junction-marker junction-layer m27" role="button" tabindex="0" aria-label="Junction J-516 KLCC, pedestrian surge, 62 percent flow" data-asset-type="Junction" data-asset-name="J-516 KLCC" data-asset-status="Pedestrian surge" data-asset-detail="62% flow"><i data-lucide="waypoints"></i></span>
+            </div>
+          </article>
+
+          <div class="panel-stack">
+            <article class="card panel" data-card data-severity="danger" data-keywords="incident alert queue accident road closure tweet signal">
+              <div class="card-title">Incident Alert Queue <span class="badge danger">Live</span></div>
+              <div class="alert-list">
+                <button class="alert"><span class="alert-icon danger">!</span><span><b>Accident · Jalan Pudu Lama</b><small>Severe delay, 8 min additional travel time</small></span><span class="badge danger">High</span></button>
+                <button class="alert"><span class="alert-icon warning">⚠</span><span><b>Road Closure · Jalan Chan Sow Lin</b><small>2.5 km affected, diversion required</small></span><span class="badge warning">Watch</span></button>
+                <button class="alert"><span class="alert-icon accent">✦</span><span><b>Tweet Signal · Traffic complaint</b><small>Public concern detected near Imbi</small></span><span class="badge">Verify</span></button>
+              </div>
+            </article>
+
+            <article class="card panel" data-card data-keywords="operator actions verify dispatch advisory monitor">
+              <div class="card-title">Operator Actions</div>
+              <div class="operator-actions">
+                <button class="action"><b>Verify Incident</b><span>CCTV / social confirmation</span></button>
+                <button class="action"><b>Dispatch Response</b><span>Route enforcement / recovery</span></button>
+                <button class="action"><b>Issue Advisory</b><span>Google, Twitter, dashboard alert</span></button>
+                <button class="action"><b>Monitor Clearance</b><span>Queue and delay recovery</span></button>
+              </div>
+            </article>
+
+            <article class="card panel" data-card data-keywords="map layers tdc junction bus google traffic tweets overlays">
+              <div class="card-title">Map Layers</div>
+              <div class="alert-list">
+                <button class="alert layer-card is-active" data-layer-group="roads,junction,bus"><span class="alert-icon accent">◌</span><span><b>TDC + Junction + Bus</b><small>Live device overlays enabled</small></span><span class="badge success">On</span></button>
+                <button class="alert layer-card" data-layer-group="traffic,social"><span class="alert-icon cyan">⌖</span><span><b>Traffic + Social Signals</b><small>Congestion and public feedback overlays</small></span><span class="badge danger">Off</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="operation-bottom-grid">
+          <article class="card" data-card data-keywords="route travel time delay congestion">
+            <div class="card-title">Route Travel Time & Delay</div>
+            <table class="table">
+              <thead><tr><th>Route</th><th>Travel Time</th><th>Congestion</th></tr></thead>
+              <tbody>
+                <tr><td>Jalan Chan Sow Lin</td><td><span class="badge warning">5 min (+3)</span></td><td><div class="progress"><span class="w-56 warning"></span></div></td></tr>
+                <tr><td>Jalan Dato' Onn</td><td><span class="badge success">4 min (+0)</span></td><td><div class="progress"><span class="w-18 success"></span></div></td></tr>
+                <tr><td>Jalan Pudu Lama</td><td><span class="badge danger">8 min (+5)</span></td><td><div class="progress"><span class="w-69 danger"></span></div></td></tr>
+                <tr><td>Jalan Raja Abdullah</td><td><span class="badge success">1 min (+0)</span></td><td><div class="progress"><span class="w-7 success"></span></div></td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-severity="danger" data-keywords="los queue corridor action">
+            <div class="card-title">LOS / Queue by Corridor</div>
+            <table class="table">
+              <thead><tr><th>Name</th><th>LOS</th><th>Queue</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>Jalan Chan Sow Lin</td><td><span class="badge success">A</span></td><td>0.4 km</td><td>Monitor</td></tr>
+                <tr><td>Jalan Dato' Onn</td><td><span class="badge warning">D</span></td><td>1.2 km</td><td>Optimise</td></tr>
+                <tr><td>Jalan Pudu Lama</td><td><span class="badge danger">F</span></td><td>3.8 km</td><td>Escalate</td></tr>
+                <tr><td>Jalan Raja Abdullah</td><td><span class="badge danger">F</span></td><td>1.0 km</td><td>Dispatch</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-keywords="hotspot trend 8am 10am 12pm 2pm 4pm 6pm">
+            <div class="card-title">Hotspot Trend</div>
+            <div class="chart">
+              <div class="bar-wrap"><div class="bar success h-33"></div><div class="x">8AM</div></div>
+              <div class="bar-wrap"><div class="bar warning h-58"></div><div class="x">10AM</div></div>
+              <div class="bar-wrap"><div class="bar danger h-78"></div><div class="x">12PM</div></div>
+              <div class="bar-wrap"><div class="bar danger h-92"></div><div class="x">2PM</div></div>
+              <div class="bar-wrap"><div class="bar warning h-68"></div><div class="x">4PM</div></div>
+              <div class="bar-wrap"><div class="bar purple h-58"></div><div class="x">6PM</div></div>
+            </div>
+          </article>
+        </div>
+
+        <footer class="footer">
+          <span>© 2021 Kementerian Kerja Raya Malaysia. Operation control view.</span>
+          <span>Data as of 07/12/2021 11:30 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    window.NITMC_GOOGLE_MAPS_API_KEY = "";
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-5"></script>
+</body>
+</html>

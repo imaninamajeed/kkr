@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITMC TDC Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="tdc">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="brand-name">KKR NITMC POC</div>
+        <button class="icon-button collapse-btn" data-action="toggle-sidebar" aria-label="Collapse sidebar">
+          <span class="icon">‹</span>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Executive Dashboard</span></a>
+        <div class="section-label">Operation</div>
+        <a class="nav-item" href="operation.html"><span class="nav-icon">⌘</span><span class="nav-text">Operation Dashboard</span></a>
+        <a class="nav-item active" href="tdc.html"><span class="nav-icon">◌</span><span class="nav-text">Traffic Data Collector</span></a>
+        <a class="nav-item" href="smart-traffic-light.html"><span class="nav-icon">◇</span><span class="nav-text">Smart Traffic Light</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▣</span><span class="nav-text">Bus</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-text">Google</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">↗</span><span class="nav-text">Journey Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-text">Accessibility Analysis</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">□</span><span class="nav-text">City Planner</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">△</span><span class="nav-text">Toll Plaza</span></a>
+
+        <div class="section-label">Analytics</div>
+        <a class="nav-item" href="#"><span class="nav-icon">✦</span><span class="nav-text">Social Media Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌾</span><span class="nav-text">Map Service Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◈</span><span class="nav-text">Predictive Analytics</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">♧</span><span class="nav-text">Sustainability Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◉</span><span class="nav-text">Road Safety Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▽</span><span class="nav-text">Bottleneck Dashboard</span></a>
+
+        <div class="section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span><span class="nav-text">Data Quality Dashboard</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◎</span><span class="nav-text">Admin Area</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-card" data-action="toggle-sidebar">
+          <span class="collapse-label">Collapse</span><span class="icon">‹</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search">
+          <span class="search-icon">⌕</span>
+          <input id="dashboard-search" type="search" placeholder="Search device, location, class, LOS..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="button" data-action="toggle-presentation" aria-label="Export view mode"><span class="button-icon">⛶</span>Export View</button>
+          <button class="icon-button" data-action="toggle-theme" aria-label="Theme">☼</button>
+          <div class="popover-wrap">
+            <button class="icon-button notify-button" data-action="toggle-notifications" aria-label="Notifications">◌<span class="notify-dot"></span></button>
+            <div class="popover panel notifications-panel" id="notifications-panel" hidden>
+              <div class="panel-head">
+                <b>Notifications</b>
+                <button class="ghost-button" data-action="mark-notifications-read">Mark read</button>
+              </div>
+              <button class="panel-item unread"><span class="panel-dot warning"></span><span><b>Density rising</b><small>Duta Ramp B westbound trending high</small></span></button>
+              <button class="panel-item unread"><span class="panel-dot success"></span><span><b>TDC feed stable</b><small>331 of 344 devices reporting</small></span></button>
+              <button class="panel-item"><span class="panel-dot danger"></span><span><b>LOS F detected</b><small>CN095F requires verification</small></span></button>
+            </div>
+          </div>
+          <div class="admin"><div class="avatar">A</div><div><b>admin</b><small>Data Operator</small></div></div>
+        </div>
+      </header>
+
+      <section class="content tdc-content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Traffic Data Collector</div>
+            <h1>TDC Dashboard</h1>
+            <p class="subtitle">Device-level volume, speed, density, vehicle classification and Level of Service monitoring.</p>
+          </div>
+          <div class="filters">
+            <div class="filter-box" id="date-filter">10 Jun 2026, Wed<small>11:30 AM</small></div>
+            <div class="filter-box" id="zone-filter"><span>⌖</span> SRT_VIDS_005<small>Duta Ramp B WB</small></div>
+            <div class="popover-wrap">
+              <button class="button primary" data-action="toggle-filters"><span class="button-icon">▽</span>Filters</button>
+              <div class="popover panel filters-panel" id="filters-panel" hidden>
+                <div class="panel-head"><b>TDC Filters</b><span class="muted-text">Local preview</span></div>
+                <label class="field">Device
+                  <select id="zone-select">
+                    <option value="SRT_VIDS_005">SRT_VIDS_005</option>
+                    <option value="A002F">A002F</option>
+                    <option value="A037F">A037F</option>
+                    <option value="CN095F">CN095F</option>
+                  </select>
+                </label>
+                <label class="field">Time Range
+                  <select id="range-select">
+                    <option value="Live">Live</option>
+                    <option value="Last 24 Hours">Last 24 Hours</option>
+                    <option value="Last 31 Days">Last 31 Days</option>
+                  </select>
+                </label>
+                <div class="segmented" id="severity-filter" role="group" aria-label="Severity">
+                  <button class="selected" data-severity="all">All</button>
+                  <button data-severity="warning">Watch</button>
+                  <button data-severity="danger">Critical</button>
+                </div>
+                <div class="panel-actions">
+                  <button class="button" data-action="reset-filters">Reset</button>
+                  <button class="button primary" data-action="apply-filters">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tdc-kpi-grid">
+          <article class="card" data-card data-keywords="total volume vehicles today"><div class="card-title">Total Volume <span class="info">i</span></div><div class="kpi-value accent">82,430</div><div class="kpi-row"><span class="status blue">Today</span> vehicles counted</div></article>
+          <article class="card" data-card data-keywords="average speed sensor"><div class="card-title">Average Speed <span class="info">i</span></div><div class="kpi-value success">46 <span>km/h</span></div><div class="kpi-row">sensor-level average</div></article>
+          <article class="card" data-card data-severity="warning" data-keywords="density high traffic concentration"><div class="card-title">Density <span class="info">i</span></div><div class="kpi-value warning">High</div><div class="kpi-row">traffic concentration</div></article>
+          <article class="card" data-card data-keywords="vehicle classification classes"><div class="card-title">Classification <span class="info">i</span></div><div class="kpi-value purple">6</div><div class="kpi-row">vehicle classes</div></article>
+          <article class="card" data-card data-keywords="level of service los dominant"><div class="card-title">Level of Service <span class="info">i</span></div><div class="kpi-value success">B-C</div><div class="kpi-row">dominant LOS</div></article>
+          <article class="card" data-card data-keywords="device health active feeds normal"><div class="card-title">Device Health <span class="info">i</span></div><div class="kpi-value success">96%</div><div class="kpi-row"><span class="status success">Normal</span> active feeds</div></article>
+        </div>
+
+        <div class="tdc-main-grid">
+          <div class="panel-stack">
+            <article class="card" data-card data-keywords="traffic data collector devices device list">
+              <div class="card-title">TDC Devices <span class="badge blue">344 devices</span></div>
+              <div class="device-list">
+                <button class="device-row is-selected" data-device="SRT_VIDS_005"><span class="panel-dot success"></span><span><b>SRT_VIDS_005_DUTA_RAMP_B_WB@LOOP1</b><small>Online · Jalan Duta Ramp · DBKL</small></span><i data-lucide="settings"></i></button>
+                <button class="device-row"><span class="panel-dot success"></span><span><b>A002F</b><small>Online · Jalan Pahang · 3.168853, 101.698327</small></span><i data-lucide="settings"></i></button>
+                <button class="device-row"><span class="panel-dot warning"></span><span><b>A037F</b><small>Watch · Jalan Damansara · high density</small></span><i data-lucide="settings"></i></button>
+                <button class="device-row"><span class="panel-dot success"></span><span><b>A043F</b><small>Online · Jalan Syed Putra</small></span><i data-lucide="settings"></i></button>
+                <button class="device-row"><span class="panel-dot danger"></span><span><b>CN095F</b><small>Verify · severe density · LOS F</small></span><i data-lucide="settings"></i></button>
+                <button class="device-row"><span class="panel-dot warning"></span><span><b>WCESRO_CCTV_16_NNKSB2</b><small>Standby camera feed · KM6.8 SB</small></span><i data-lucide="settings"></i></button>
+              </div>
+            </article>
+
+            <article class="card" data-card data-keywords="device info status location speed">
+              <div class="card-title">Device Info</div>
+              <div class="tdc-info-grid">
+                <div class="info-card"><b>Device</b><span>SRT_VIDS_005_DUTA_RAMP_B_WB@LOOP1</span></div>
+                <div class="info-card"><b>Status</b><span class="success-text">Normal</span></div>
+                <div class="info-card"><b>Location</b><span>Jalan Duta Ramp</span></div>
+                <div class="info-card"><b>Speed</b><span>46 km/h</span></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card tdc-map-card" data-card data-keywords="tdc map devices sensor location">
+            <div class="tdc-map-toolbar">
+              <div class="map-toggle" aria-label="TDC map controls">
+                <button class="selected" data-map-base="map" aria-pressed="true">Map</button>
+                <button data-map-base="satellite" aria-pressed="false">Satellite</button>
+              </div>
+              <div class="layer-stack">
+                <button class="layer-btn" data-map-action="center" aria-label="Center TDC map"><i data-lucide="crosshair"></i></button>
+                <button class="layer-btn is-active" data-tdc-layer="devices" aria-label="Device layer" aria-pressed="true"><i data-lucide="radio"></i></button>
+                <button class="layer-btn is-active" data-tdc-layer="los" aria-label="LOS layer" aria-pressed="true"><i data-lucide="gauge"></i></button>
+              </div>
+            </div>
+            <div class="tdc-map">
+              <div id="tdc-real-map" class="real-map" aria-label="Live TDC device map"></div>
+              <div class="tdc-road r1"></div><div class="tdc-road r2"></div><div class="tdc-road r3"></div><div class="tdc-road r4"></div><div class="tdc-road r5"></div>
+              <button class="tdc-pin p1 is-selected" data-tooltip="SRT_VIDS_005 · 82,430 vehicles"><i data-lucide="radio"></i></button><span class="tdc-label lp1">SRT_VIDS_005</span>
+              <button class="tdc-pin p2" data-tooltip="A002F · LOS B"><i data-lucide="radio"></i></button><span class="tdc-label lp2">A002F</span>
+              <button class="tdc-pin p3 warning" data-tooltip="A037F · High density"><i data-lucide="radio"></i></button><span class="tdc-label lp3">A037F</span>
+              <button class="tdc-pin p4 danger" data-tooltip="CN095F · LOS F"><i data-lucide="radio"></i></button><span class="tdc-label lp4">CN095F</span>
+              <button class="tdc-pin p5" data-tooltip="A043F · LOS A"><i data-lucide="radio"></i></button><span class="tdc-label lp5">A043F</span>
+              <button class="tdc-pin p6 warning" data-tooltip="WCESRO CCTV · standby"><i data-lucide="cctv"></i></button>
+            </div>
+          </article>
+        </div>
+
+        <div class="tdc-analytics-grid">
+          <article class="card" data-card data-keywords="today statistic class total">
+            <div class="card-title">Today Statistic</div>
+            <div class="tdc-info-grid">
+              <div class="info-card"><b>Class 1</b><span>45,932 vehicles</span></div>
+              <div class="info-card"><b>Class 2</b><span>16,204 vehicles</span></div>
+              <div class="info-card"><b>Class 3</b><span>4,185 vehicles</span></div>
+              <div class="info-card"><b>Total</b><span>82,430 vehicles</span></div>
+            </div>
+            <div class="card-title tdc-subtitle">LOS Breakdown</div>
+            <div class="tdc-los-grid">
+              <div class="tdc-los success">A<b>214</b></div>
+              <div class="tdc-los lime">B<b>186</b></div>
+              <div class="tdc-los amber">C<b>152</b></div>
+              <div class="tdc-los warning">D<b>98</b></div>
+              <div class="tdc-los danger">E<b>42</b></div>
+              <div class="tdc-los critical">F<b>16</b></div>
+            </div>
+          </article>
+
+          <article class="card" data-card data-keywords="volume time interval last 31 days">
+            <div class="card-title">Volume by Time Interval <span class="badge">Last 31 days</span></div>
+            <div class="tabs">
+              <button class="tab active">31 Days</button>
+              <button class="tab">24 Hours</button>
+              <button class="tab">Real Time</button>
+            </div>
+            <div class="tdc-stack-chart">
+              <div class="bar-wrap"><div class="tdc-stack"><span class="class-1 h-56"></span><span class="class-2 h-22"></span><span class="class-3 h-9"></span></div><div class="x">19/05</div></div>
+              <div class="bar-wrap"><div class="tdc-stack"><span class="class-1 h-52"></span><span class="class-2 h-20"></span><span class="class-3 h-9"></span></div><div class="x">24/05</div></div>
+              <div class="bar-wrap"><div class="tdc-stack"><span class="class-1 h-61"></span><span class="class-2 h-21"></span><span class="class-3 h-9"></span></div><div class="x">29/05</div></div>
+              <div class="bar-wrap"><div class="tdc-stack"><span class="class-1 h-48"></span><span class="class-2 h-18"></span><span class="class-3 h-13"></span></div><div class="x">03/06</div></div>
+              <div class="bar-wrap"><div class="tdc-stack"><span class="class-1 h-64"></span><span class="class-2 h-24"></span><span class="class-3 h-9"></span></div><div class="x">08/06</div></div>
+              <div class="bar-wrap"><div class="tdc-stack"><span class="class-1 h-72"></span><span class="class-2 h-22"></span><span class="class-3 h-13"></span></div><div class="x">10/06</div></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="tdc-bottom-grid">
+          <article class="card" data-card data-keywords="vehicle classification reference class">
+            <div class="card-title">Vehicle Classification Reference</div>
+            <table class="table vehicle-class-table">
+              <thead><tr><th>Class</th><th>Vehicle Type</th><th>Length</th></tr></thead>
+              <tbody>
+                <tr><td><span class="class-chip blue">C1</span></td><td>Motorcars, taxis, small MPVs</td><td>2.30-5.00 m</td></tr>
+                <tr><td><span class="class-chip green">C2</span></td><td>Small vans, big MPVs, utilities</td><td>5.00-5.50 m</td></tr>
+                <tr><td><span class="class-chip orange">C3</span></td><td>Lorries and large vans</td><td>5.50-8.00 m</td></tr>
+                <tr><td><span class="class-chip purple">C4</span></td><td>Lorries with 3 axles and above</td><td>&gt;12.5 m</td></tr>
+                <tr><td><span class="class-chip pink">C5</span></td><td>Buses</td><td>8.00-12.5 m</td></tr>
+                <tr><td><span class="class-chip rose">C6</span></td><td>Motorcycles and scooters</td><td>0.00-2.30 m</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-severity="danger" data-keywords="sensor table volume speed density los">
+            <div class="card-title">Sensor-Level Data Table</div>
+            <table class="table">
+              <thead><tr><th>Device</th><th>Volume</th><th>Speed</th><th>Density</th><th>LOS</th></tr></thead>
+              <tbody>
+                <tr><td>A002F</td><td>6,120</td><td>52 km/h</td><td>Medium</td><td><span class="badge success">B</span></td></tr>
+                <tr><td>A037F</td><td>8,430</td><td>41 km/h</td><td>High</td><td><span class="badge warning">D</span></td></tr>
+                <tr><td>A043F</td><td>4,880</td><td>61 km/h</td><td>Low</td><td><span class="badge success">A</span></td></tr>
+                <tr><td>CN095F</td><td>10,220</td><td>29 km/h</td><td>Severe</td><td><span class="badge danger">F</span></td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" data-card data-keywords="on demand traffic analysis upload">
+            <div class="card-title">On-Demand Traffic Analysis</div>
+            <div class="tdc-info-grid">
+              <div class="info-card"><b>Traffic Statistic File</b><span>CSV / XLSX</span></div>
+              <div class="info-card"><b>Vehicle File</b><span>Classification source</span></div>
+              <div class="info-card"><b>Video File</b><span>Optional footage</span></div>
+              <div class="info-card"><b>CCTV</b><span>Linked camera ID</span></div>
+            </div>
+            <button class="button primary full-width"><span class="button-icon">＋</span>Create New Analysis</button>
+          </article>
+        </div>
+
+        <footer class="footer">
+          <span>© 2026 Kementerian Kerja Raya Malaysia. Traffic Data Collector dashboard.</span>
+          <span>Data as of 10/06/2026 11:30 AM ↻</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="app.js?v=20260610-9"></script>
+</body>
+</html>
