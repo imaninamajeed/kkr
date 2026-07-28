@@ -8,10 +8,18 @@ const zoneSelect = document.getElementById("zone-select");
 const rangeSelect = document.getElementById("range-select");
 const zoneFilter = document.getElementById("zone-filter");
 const dateFilter = document.getElementById("date-filter");
-const navItems = Array.prototype.slice.call(document.querySelectorAll(".nav-item"));
-const cards = Array.prototype.slice.call(document.querySelectorAll("[data-card]"));
+const navItems = Array.prototype.slice.call(
+  document.querySelectorAll(".nav-item"),
+);
+const cards = Array.prototype.slice.call(
+  document.querySelectorAll("[data-card]"),
+);
 const page = body.dataset.page || "executive";
-const googleMapsApiKey = window.NITMC_GOOGLE_MAPS_API_KEY || "";
+const getConfiguredGoogleMapsApiKey = () => {
+  const key = (window.NITMC_GOOGLE_MAPS_API_KEY || "").trim();
+  return key.startsWith("%VITE_") && key.endsWith("%") ? "" : key;
+};
+const googleMapsApiKey = getConfiguredGoogleMapsApiKey();
 
 let selectedSeverity = "all";
 let toastTimer;
@@ -24,6 +32,7 @@ let roadOverlayLayer;
 let googleMap;
 let googleTrafficLayer;
 let googleMapsLoading;
+let roadLayerRequested = Boolean(googleMapsApiKey);
 let trafficLayerRequested = false;
 let detailDrawer;
 let lastDrawerTrigger;
@@ -99,7 +108,7 @@ const dashboardProfiles = {
       actions: "15/22",
       labels: ["Klang Valley", "Petaling Jaya", "Cheras"],
     },
-    "Ampang": {
+    Ampang: {
       zoneSubtext: "Operational Zone",
       center: [3.1499, 101.7602],
       congestion: "27%",
@@ -110,7 +119,7 @@ const dashboardProfiles = {
       actions: "8/11",
       labels: ["Ampang", "Setiawangsa", "Melawati"],
     },
-    "Bangsar": {
+    Bangsar: {
       zoneSubtext: "Operational Zone",
       center: [3.1292, 101.6791],
       congestion: "22%",
@@ -123,7 +132,7 @@ const dashboardProfiles = {
     },
   },
   tdc: {
-    "SRT_VIDS_005": {
+    SRT_VIDS_005: {
       zoneSubtext: "Duta Ramp B WB",
       center: [3.1658, 101.6642],
       volume: "82,430",
@@ -333,11 +342,42 @@ const dashboardProfiles = {
 };
 
 const initRealMap = () => {
-  const mapEl = document.getElementById("real-map") || document.getElementById("tdc-real-map") || document.getElementById("smart-real-map") || document.getElementById("journey-real-map") || document.getElementById("map-service-real-map") || document.getElementById("cp-real-map") || document.getElementById("bus-real-map") || document.getElementById("predictive-real-map") || document.getElementById("sustainability-real-map") || document.getElementById("road-safety-real-map") || document.getElementById("data-quality-real-map") || document.getElementById("bottleneck-real-map");
-  const mapCard = document.querySelector(".operation-map-card") || document.querySelector(".tdc-map-card") || document.querySelector(".smart-map-card") || document.querySelector(".journey-map-card") || document.querySelector(".ms-map-card") || document.querySelector(".cp-map-card") || document.querySelector(".bus-map-card") || document.querySelector(".pred-map-card") || document.querySelector(".sust-map-card") || document.querySelector(".rs-map-card") || document.querySelector(".dq-map-card") || document.querySelector(".bn-map-card");
-  const tdcProfile = dashboardProfiles.tdc && zoneSelect ? dashboardProfiles.tdc[zoneSelect.value] : null;
-  const smartProfile = dashboardProfiles.smart && zoneSelect ? dashboardProfiles.smart[zoneSelect.value] : null;
-  const pageProfile = page === "tdc" ? tdcProfile : (page === "smart" ? smartProfile : null);
+  const mapEl =
+    document.getElementById("real-map") ||
+    document.getElementById("tdc-real-map") ||
+    document.getElementById("smart-real-map") ||
+    document.getElementById("journey-real-map") ||
+    document.getElementById("map-service-real-map") ||
+    document.getElementById("cp-real-map") ||
+    document.getElementById("bus-real-map") ||
+    document.getElementById("predictive-real-map") ||
+    document.getElementById("sustainability-real-map") ||
+    document.getElementById("road-safety-real-map") ||
+    document.getElementById("data-quality-real-map") ||
+    document.getElementById("bottleneck-real-map");
+  const mapCard =
+    document.querySelector(".operation-map-card") ||
+    document.querySelector(".tdc-map-card") ||
+    document.querySelector(".smart-map-card") ||
+    document.querySelector(".journey-map-card") ||
+    document.querySelector(".ms-map-card") ||
+    document.querySelector(".cp-map-card") ||
+    document.querySelector(".bus-map-card") ||
+    document.querySelector(".pred-map-card") ||
+    document.querySelector(".sust-map-card") ||
+    document.querySelector(".rs-map-card") ||
+    document.querySelector(".dq-map-card") ||
+    document.querySelector(".bn-map-card");
+  const tdcProfile =
+    dashboardProfiles.tdc && zoneSelect
+      ? dashboardProfiles.tdc[zoneSelect.value]
+      : null;
+  const smartProfile =
+    dashboardProfiles.smart && zoneSelect
+      ? dashboardProfiles.smart[zoneSelect.value]
+      : null;
+  const pageProfile =
+    page === "tdc" ? tdcProfile : page === "smart" ? smartProfile : null;
   const journeyDefaultCenter = [3.09, 101.63];
   const msDefaultCenter = [3.12, 101.66];
   const cpDefaultCenter = [3.16, 101.67];
@@ -347,8 +387,44 @@ const initRealMap = () => {
   const rsDefaultCenter = [3.148, 101.693];
   const dqDefaultCenter = [3.148, 101.693];
   const bnDefaultCenter = [3.148, 101.693];
-  const initialCenter = pageProfile && pageProfile.center ? pageProfile.center : (page === "journey" ? journeyDefaultCenter : (page === "map-service" ? msDefaultCenter : (page === "city-planner" ? cpDefaultCenter : (page === "bus" ? busDefaultCenter : (page === "predictive" ? predDefaultCenter : (page === "sustainability" ? sustDefaultCenter : (page === "road-safety" ? rsDefaultCenter : (page === "data-quality" ? dqDefaultCenter : (page === "bottleneck" ? bnDefaultCenter : [3.139, 101.6869])))))))));
-  const initialZoom = page === "operation" ? 12 : page === "journey" ? 11 : (page === "map-service" || page === "city-planner" || page === "predictive" || page === "sustainability" || page === "road-safety" || page === "data-quality" || page === "bottleneck") ? 12 : page === "bus" ? 11 : 13;
+  const initialCenter =
+    pageProfile && pageProfile.center
+      ? pageProfile.center
+      : page === "journey"
+        ? journeyDefaultCenter
+        : page === "map-service"
+          ? msDefaultCenter
+          : page === "city-planner"
+            ? cpDefaultCenter
+            : page === "bus"
+              ? busDefaultCenter
+              : page === "predictive"
+                ? predDefaultCenter
+                : page === "sustainability"
+                  ? sustDefaultCenter
+                  : page === "road-safety"
+                    ? rsDefaultCenter
+                    : page === "data-quality"
+                      ? dqDefaultCenter
+                      : page === "bottleneck"
+                        ? bnDefaultCenter
+                        : [3.139, 101.6869];
+  const initialZoom =
+    page === "operation"
+      ? 12
+      : page === "journey"
+        ? 11
+        : page === "map-service" ||
+            page === "city-planner" ||
+            page === "predictive" ||
+            page === "sustainability" ||
+            page === "road-safety" ||
+            page === "data-quality" ||
+            page === "bottleneck"
+          ? 12
+          : page === "bus"
+            ? 11
+            : 13;
 
   if (!mapEl || typeof L === "undefined") return;
 
@@ -359,32 +435,46 @@ const initRealMap = () => {
     scrollWheelZoom: false,
   }).setView(initialCenter, initialZoom);
 
-  streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(realMap);
+  streetLayer = L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    },
+  ).addTo(realMap);
 
-  satelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 19,
-    attribution: "Tiles &copy; Esri",
-  });
+  satelliteLayer = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 19,
+      attribution: "Tiles &copy; Esri",
+    },
+  );
 
-  nightLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://carto.com/attributions">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  });
+  nightLayer = L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+    {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://carto.com/attributions">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    },
+  );
 
-  roadOverlayLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 19,
-    opacity: 0.82,
-    attribution: "Transportation &copy; Esri",
-  }).addTo(realMap);
+  roadOverlayLayer = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 19,
+      opacity: 0.82,
+      attribution: "Transportation &copy; Esri",
+    },
+  ).addTo(realMap);
 
   if (mapCard) mapCard.classList.add("has-real-map");
   setTimeout(() => realMap.invalidateSize(), 100);
 
-  if (googleMapsApiKey && trafficLayerRequested) {
-    initGoogleTrafficMap();
+  if (googleMapsApiKey && (roadLayerRequested || trafficLayerRequested)) {
+    initGoogleMap();
   }
 };
 
@@ -426,14 +516,35 @@ const applyMapTheme = () => {
   const preferredBase = getSelectedMapBase();
   const satelliteNight = darkMode && preferredBase === "satellite";
 
-  [mapCard, tdcMapCard, smartMapCard, journeyMapCard, msMapCard, cpMapCard, busMapCard, predMapCard, sustMapCard, rsMapCard, dqMapCard, bnMapCard].forEach((card) => {
+  [
+    mapCard,
+    tdcMapCard,
+    smartMapCard,
+    journeyMapCard,
+    msMapCard,
+    cpMapCard,
+    busMapCard,
+    predMapCard,
+    sustMapCard,
+    rsMapCard,
+    dqMapCard,
+    bnMapCard,
+  ].forEach((card) => {
     if (!card) return;
-    card.classList.toggle("is-night", darkMode && preferredBase !== "satellite");
-    card.classList.toggle("is-satellite", !darkMode && preferredBase === "satellite");
+    card.classList.toggle(
+      "is-night",
+      darkMode && preferredBase !== "satellite",
+    );
+    card.classList.toggle(
+      "is-satellite",
+      !darkMode && preferredBase === "satellite",
+    );
     card.classList.toggle("is-satellite-night", satelliteNight);
   });
 
-  setRealMapBase(darkMode && preferredBase !== "satellite" ? "night" : preferredBase);
+  setRealMapBase(
+    darkMode && preferredBase !== "satellite" ? "night" : preferredBase,
+  );
   syncGoogleMapBase();
 };
 
@@ -457,6 +568,36 @@ const syncGoogleMapBase = () => {
   googleMap.setMapTypeId(preferredBase === "satellite" ? "hybrid" : "roadmap");
 };
 
+const updateGoogleMapVisibility = (mapCard) => {
+  if (!mapCard) return;
+  const showGoogleMap = roadLayerRequested || trafficLayerRequested;
+  mapCard.classList.toggle("has-google-map", showGoogleMap);
+  mapCard.classList.toggle("has-google-traffic", trafficLayerRequested);
+};
+
+const showGoogleRoads = (enabled) => {
+  const mapCard = document.querySelector(".operation-map-card");
+  roadLayerRequested = enabled;
+
+  if (!mapCard) return;
+
+  if (!enabled) {
+    updateGoogleMapVisibility(mapCard);
+    return;
+  }
+
+  if (!googleMapsApiKey) {
+    roadLayerRequested = false;
+    updateGoogleMapVisibility(mapCard);
+    showToast(
+      "Google Roads needs a Maps JavaScript API key in NITMC_GOOGLE_MAPS_API_KEY.",
+    );
+    return;
+  }
+
+  initGoogleMap();
+};
+
 const showGoogleTraffic = (enabled) => {
   const mapCard = document.querySelector(".operation-map-card");
   trafficLayerRequested = enabled;
@@ -464,25 +605,30 @@ const showGoogleTraffic = (enabled) => {
   if (!mapCard) return;
 
   if (!enabled) {
-    mapCard.classList.remove("has-google-traffic");
     if (googleTrafficLayer) googleTrafficLayer.setMap(null);
+    updateGoogleMapVisibility(mapCard);
     return;
   }
 
   if (!googleMapsApiKey) {
-    mapCard.classList.remove("has-google-traffic");
-    showToast("Google Traffic needs a Maps JavaScript API key in NITMC_GOOGLE_MAPS_API_KEY.");
+    trafficLayerRequested = false;
+    updateGoogleMapVisibility(mapCard);
+    showToast(
+      "Google Traffic needs a Maps JavaScript API key in NITMC_GOOGLE_MAPS_API_KEY.",
+    );
     return;
   }
 
-  initGoogleTrafficMap();
+  initGoogleMap();
 };
 
-const initGoogleTrafficMap = () => {
+const initGoogleMap = () => {
   const googleMapEl = document.getElementById("google-map");
   const mapCard = document.querySelector(".operation-map-card");
   const zone = zoneSelect ? zoneSelect.value : "Kuala Lumpur";
-  const profile = dashboardProfiles.operation ? dashboardProfiles.operation[zone] : null;
+  const profile = dashboardProfiles.operation
+    ? dashboardProfiles.operation[zone]
+    : null;
   const center = profile && profile.center ? profile.center : [3.139, 101.6869];
 
   if (!googleMapEl || !googleMapsApiKey) return;
@@ -502,7 +648,7 @@ const initGoogleTrafficMap = () => {
     syncGoogleMapBase();
     googleMap.setCenter({ lat: center[0], lng: center[1] });
     googleTrafficLayer.setMap(trafficLayerRequested ? googleMap : null);
-    if (mapCard) mapCard.classList.toggle("has-google-traffic", trafficLayerRequested);
+    updateGoogleMapVisibility(mapCard);
     return;
   }
 
@@ -510,12 +656,14 @@ const initGoogleTrafficMap = () => {
   googleMapsLoading = true;
 
   const script = document.createElement("script");
-  script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(googleMapsApiKey);
+  script.src =
+    "https://maps.googleapis.com/maps/api/js?key=" +
+    encodeURIComponent(googleMapsApiKey);
   script.async = true;
   script.defer = true;
   script.onload = () => {
     googleMapsLoading = false;
-    initGoogleTrafficMap();
+    initGoogleMap();
   };
   script.onerror = () => {
     googleMapsLoading = false;
@@ -541,7 +689,10 @@ const humanizePageName = (value) => {
     .join(" ");
 };
 
-const cleanText = (value) => String(value || "").replace(/\s+/g, " ").trim();
+const cleanText = (value) =>
+  String(value || "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const getCardTitle = (card) => {
   if (!card) return "Source Record";
@@ -554,8 +705,12 @@ const getCardTitle = (card) => {
 
 const getRecordStatus = (element) => {
   const statusNode = element ? element.querySelector(".status, .badge") : null;
-  if (statusNode && cleanText(statusNode.textContent)) return cleanText(statusNode.textContent);
-  const severity = element && (element.dataset.severity || (element.closest("[data-severity]") || {}).dataset.severity);
+  if (statusNode && cleanText(statusNode.textContent))
+    return cleanText(statusNode.textContent);
+  const severity =
+    element &&
+    (element.dataset.severity ||
+      (element.closest("[data-severity]") || {}).dataset.severity);
   if (severity === "danger") return "High";
   if (severity === "warning") return "Watch";
   return "Live";
@@ -563,14 +718,24 @@ const getRecordStatus = (element) => {
 
 const getTableHeaders = (row) => {
   const table = row ? row.closest("table") : null;
-  return table ? Array.prototype.slice.call(table.querySelectorAll("thead th")).map((th) => cleanText(th.textContent)) : [];
+  return table
+    ? Array.prototype.slice
+        .call(table.querySelectorAll("thead th"))
+        .map((th) => cleanText(th.textContent))
+    : [];
 };
 
 const createField = (label, value) => ({ label, value: cleanText(value) });
 
 const getCorridorFromRecord = (record) => {
-  const candidates = [record.title, record.subtitle].concat((record.fields || []).map((field) => field.value));
-  return candidates.find((value) => /\b(jalan|highway|mrr2|corridor|federal)\b/i.test(value || "")) || "";
+  const candidates = [record.title, record.subtitle].concat(
+    (record.fields || []).map((field) => field.value),
+  );
+  return (
+    candidates.find((value) =>
+      /\b(jalan|highway|mrr2|corridor|federal)\b/i.test(value || ""),
+    ) || ""
+  );
 };
 
 const buildSourceRecord = (trigger) => {
@@ -584,7 +749,11 @@ const buildSourceRecord = (trigger) => {
   if (rankItem) {
     const titleNode = rankItem.querySelector(".bn-rank-top span:first-child");
     const pctNode = rankItem.querySelector(".bn-rank-pct");
-    const title = cleanText(rankItem.dataset.sourceTitle || (titleNode && titleNode.textContent) || "Critical Segment");
+    const title = cleanText(
+      rankItem.dataset.sourceTitle ||
+        (titleNode && titleNode.textContent) ||
+        "Critical Segment",
+    );
     const utilisation = cleanText(pctNode && pctNode.textContent);
     return {
       type: "Capacity Segment",
@@ -595,18 +764,32 @@ const buildSourceRecord = (trigger) => {
       fields: [
         createField("Corridor", title),
         createField("Utilisation", utilisation),
-        createField("Planning cue", utilisation && Number(utilisation.replace("%", "")) >= 90 ? "Immediate operational review" : "Capacity watch"),
+        createField(
+          "Planning cue",
+          utilisation && Number(utilisation.replace("%", "")) >= 90
+            ? "Immediate operational review"
+            : "Capacity watch",
+        ),
       ].filter((field) => field.value),
       source: rankItem.dataset.sourceId || "Bottleneck capacity model",
-      updated: rankItem.dataset.sourceUpdated || "Analysis run 07/12/2021 11:55 AM",
+      updated:
+        rankItem.dataset.sourceUpdated || "Analysis run 07/12/2021 11:55 AM",
     };
   }
 
   if (row) {
     const headers = getTableHeaders(row);
     const cells = Array.prototype.slice.call(row.children);
-    const title = cleanText(row.dataset.sourceTitle || (cells[0] && cells[0].textContent) || getCardTitle(card));
-    const fields = cells.map((cell, index) => createField(headers[index] || `Field ${index + 1}`, cell.textContent)).filter((field) => field.value);
+    const title = cleanText(
+      row.dataset.sourceTitle ||
+        (cells[0] && cells[0].textContent) ||
+        getCardTitle(card),
+    );
+    const fields = cells
+      .map((cell, index) =>
+        createField(headers[index] || `Field ${index + 1}`, cell.textContent),
+      )
+      .filter((field) => field.value);
     return {
       type: row.dataset.sourceType || "Table Row",
       title,
@@ -624,19 +807,30 @@ const buildSourceRecord = (trigger) => {
   const title = cleanText(container.dataset.sourceTitle || getCardTitle(card));
   const fields = [
     createField("Metric", title),
-    createField("Value", container.dataset.sourceValue || (valueNode && valueNode.textContent)),
-    createField("Context", container.dataset.sourceContext || (detailNode && detailNode.textContent)),
+    createField(
+      "Value",
+      container.dataset.sourceValue || (valueNode && valueNode.textContent),
+    ),
+    createField(
+      "Context",
+      container.dataset.sourceContext || (detailNode && detailNode.textContent),
+    ),
     createField("Severity", getRecordStatus(container)),
   ].filter((field) => field.value);
 
   return {
-    type: container.dataset.sourceType || (valueNode ? "KPI Metric" : "Source Record"),
+    type:
+      container.dataset.sourceType ||
+      (valueNode ? "KPI Metric" : "Source Record"),
     title,
     subtitle: container.dataset.sourceSubtitle || `${pageLabel} dashboard`,
     status: getRecordStatus(container),
     page: pageLabel,
     fields,
-    source: container.dataset.sourceId || container.dataset.keywords || `${pageLabel} panel`,
+    source:
+      container.dataset.sourceId ||
+      container.dataset.keywords ||
+      `${pageLabel} panel`,
     updated: container.dataset.sourceUpdated || "Live dashboard snapshot",
   };
 };
@@ -688,7 +882,10 @@ const ensureDetailDrawer = () => {
     copyButton.addEventListener("click", () => {
       const text = detailDrawer.dataset.recordText || "";
       if (navigator.clipboard && text) {
-        navigator.clipboard.writeText(text).then(() => showToast("Source record copied")).catch(() => showToast("Copy unavailable in this browser"));
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast("Source record copied"))
+          .catch(() => showToast("Copy unavailable in this browser"));
       } else {
         showToast("Copy unavailable in this browser");
       }
@@ -703,7 +900,8 @@ function closeDetailDrawer() {
   detailDrawer.classList.remove("is-open");
   detailDrawer.hidden = true;
   body.classList.remove("detail-open");
-  if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === "function") lastDrawerTrigger.focus({ preventScroll: true });
+  if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === "function")
+    lastDrawerTrigger.focus({ preventScroll: true });
 }
 
 const openDetailDrawer = (trigger) => {
@@ -716,7 +914,8 @@ const openDetailDrawer = (trigger) => {
   lastDrawerTrigger = trigger;
   drawer.querySelector("[data-detail-type]").textContent = record.type;
   drawer.querySelector("[data-detail-title]").textContent = record.title;
-  drawer.querySelector("[data-detail-subtitle]").textContent = record.subtitle || "";
+  drawer.querySelector("[data-detail-subtitle]").textContent =
+    record.subtitle || "";
   drawer.querySelector("[data-detail-page]").textContent = record.page;
   drawer.querySelector("[data-detail-status]").textContent = record.status;
   drawer.querySelector("[data-detail-source]").textContent = record.source;
@@ -741,7 +940,9 @@ const openDetailDrawer = (trigger) => {
     operationLink.hidden = true;
   }
 
-  drawer.dataset.recordText = [record.title, record.subtitle].concat(record.fields.map((field) => `${field.label}: ${field.value}`)).join("\n");
+  drawer.dataset.recordText = [record.title, record.subtitle]
+    .concat(record.fields.map((field) => `${field.label}: ${field.value}`))
+    .join("\n");
   drawer.hidden = false;
   requestAnimationFrame(() => drawer.classList.add("is-open"));
   body.classList.add("detail-open");
@@ -750,12 +951,20 @@ const openDetailDrawer = (trigger) => {
 };
 
 const isDetailTrigger = (target) => {
-  if (!target || target.closest("a, button, input, select, textarea, summary, [data-action], [data-map-action], .popover-wrap, .map-controls, .map-toggle, .layer-stack")) return false;
+  if (
+    !target ||
+    target.closest(
+      "a, button, input, select, textarea, summary, [data-action], [data-map-action], .popover-wrap, .map-controls, .map-toggle, .layer-stack",
+    )
+  )
+    return false;
   const row = target.closest("tbody tr");
   if (row) return true;
   if (target.closest(".bn-rank-item")) return true;
   const card = target.closest("[data-card]");
-  return Boolean(card && (card.querySelector(".kpi-value") || card.dataset.sourceTitle));
+  return Boolean(
+    card && (card.querySelector(".kpi-value") || card.dataset.sourceTitle),
+  );
 };
 
 const setupDetailAffordances = () => {
@@ -764,22 +973,34 @@ const setupDetailAffordances = () => {
     card.classList.add("is-detail-trigger");
     card.tabIndex = 0;
     card.setAttribute("role", "button");
-    card.setAttribute("aria-label", `Open source record for ${getCardTitle(card)}`);
+    card.setAttribute(
+      "aria-label",
+      `Open source record for ${getCardTitle(card)}`,
+    );
   });
 
   document.querySelectorAll("tbody tr").forEach((row) => {
     row.classList.add("is-detail-trigger");
     row.tabIndex = 0;
     const firstCell = row.querySelector("td");
-    row.setAttribute("aria-label", `Open source record for ${cleanText(firstCell && firstCell.textContent) || "table row"}`);
+    row.setAttribute(
+      "aria-label",
+      `Open source record for ${cleanText(firstCell && firstCell.textContent) || "table row"}`,
+    );
   });
 
   document.querySelectorAll(".bn-rank-item").forEach((item) => {
     item.classList.add("is-detail-trigger");
     item.tabIndex = 0;
-    const label = cleanText(item.querySelector(".bn-rank-top span:first-child") && item.querySelector(".bn-rank-top span:first-child").textContent);
+    const label = cleanText(
+      item.querySelector(".bn-rank-top span:first-child") &&
+        item.querySelector(".bn-rank-top span:first-child").textContent,
+    );
     item.setAttribute("role", "button");
-    item.setAttribute("aria-label", `Open source record for ${label || "critical segment"}`);
+    item.setAttribute(
+      "aria-label",
+      `Open source record for ${label || "critical segment"}`,
+    );
   });
 };
 
@@ -795,9 +1016,13 @@ const applyOperationDeepLink = () => {
   }
   showToast(`Operation view filtered to ${corridor}`);
 
-  const match = Array.prototype.slice.call(document.querySelectorAll("tbody tr, [data-card]")).find((item) => {
-    return cleanText(item.textContent).toLowerCase().includes(corridor.toLowerCase());
-  });
+  const match = Array.prototype.slice
+    .call(document.querySelectorAll("tbody tr, [data-card]"))
+    .find((item) => {
+      return cleanText(item.textContent)
+        .toLowerCase()
+        .includes(corridor.toLowerCase());
+    });
   if (match) setTimeout(() => openDetailDrawer(match), 240);
 };
 
@@ -854,12 +1079,18 @@ const hideTooltip = () => {
 const setupTooltips = () => {
   document.querySelectorAll(".nav-item").forEach((item) => {
     const navText = item.querySelector(".nav-text");
-    item.dataset.tooltip = navText && navText.textContent ? navText.textContent.trim() : "Navigation item";
+    item.dataset.tooltip =
+      navText && navText.textContent
+        ? navText.textContent.trim()
+        : "Navigation item";
   });
 
-  document.querySelectorAll(".icon-button, .collapse-card, .layer-btn, .map-btn").forEach((item) => {
-    item.dataset.tooltip = item.getAttribute("aria-label") || item.textContent.trim();
-  });
+  document
+    .querySelectorAll(".icon-button, .collapse-card, .layer-btn, .map-btn")
+    .forEach((item) => {
+      item.dataset.tooltip =
+        item.getAttribute("aria-label") || item.textContent.trim();
+    });
 
   document.querySelectorAll(".info").forEach((item) => {
     const titleSource = item.closest(".card-title");
@@ -867,7 +1098,10 @@ const setupTooltips = () => {
     if (titleNode) {
       titleNode.querySelectorAll(".info").forEach((info) => info.remove());
     }
-    const title = titleNode && titleNode.textContent ? titleNode.textContent.trim() : "Metric";
+    const title =
+      titleNode && titleNode.textContent
+        ? titleNode.textContent.trim()
+        : "Metric";
     item.dataset.tooltip = `${title} details`;
     item.tabIndex = 0;
     item.setAttribute("role", "button");
@@ -904,19 +1138,32 @@ const setActiveControl = (action, isActive) => {
 };
 
 const applyCardFilters = () => {
-  const query = searchInput && searchInput.value ? searchInput.value.trim().toLowerCase() : "";
+  const query =
+    searchInput && searchInput.value
+      ? searchInput.value.trim().toLowerCase()
+      : "";
   let visibleCount = 0;
 
   cards.forEach((card) => {
-    const text = `${card.textContent} ${card.dataset.keywords || ""}`.toLowerCase();
+    const text =
+      `${card.textContent} ${card.dataset.keywords || ""}`.toLowerCase();
     const matchesSearch = !query || text.includes(query);
-    const isStructural = card.classList.contains("operation-map-card") || card.querySelector(".table") || card.querySelector(".map-toggle");
-    const matchesSeverity = selectedSeverity === "all" || card.dataset.severity === selectedSeverity || isStructural;
+    const isStructural =
+      card.classList.contains("operation-map-card") ||
+      card.querySelector(".table") ||
+      card.querySelector(".map-toggle");
+    const matchesSeverity =
+      selectedSeverity === "all" ||
+      card.dataset.severity === selectedSeverity ||
+      isStructural;
     const isVisible = matchesSearch && matchesSeverity;
 
     card.classList.toggle("is-hidden", !isVisible);
     card.classList.toggle("is-match", Boolean(query) && isVisible);
-    card.classList.toggle("is-dimmed", selectedSeverity !== "all" && isStructural && !card.dataset.severity);
+    card.classList.toggle(
+      "is-dimmed",
+      selectedSeverity !== "all" && isStructural && !card.dataset.severity,
+    );
     if (isVisible) visibleCount += 1;
   });
 
@@ -926,7 +1173,11 @@ const applyCardFilters = () => {
 const findCardByTitle = (title) => {
   for (let index = 0; index < cards.length; index += 1) {
     const titleNode = cards[index].querySelector(".card-title");
-    if (titleNode && titleNode.textContent && titleNode.textContent.toLowerCase().includes(title.toLowerCase())) {
+    if (
+      titleNode &&
+      titleNode.textContent &&
+      titleNode.textContent.toLowerCase().includes(title.toLowerCase())
+    ) {
       return cards[index];
     }
   }
@@ -948,7 +1199,11 @@ const setCardValue = (title, value, detail) => {
       return false;
     });
     if (firstText) firstText.textContent = `${value} `;
-    else valueNode.insertBefore(document.createTextNode(`${value} `), valueNode.firstChild);
+    else
+      valueNode.insertBefore(
+        document.createTextNode(`${value} `),
+        valueNode.firstChild,
+      );
   }
   if (detail && detailNode) detailNode.innerHTML = detail;
 };
@@ -959,7 +1214,9 @@ const updateSmartSiteGraphic = (zone, profile) => {
   const phaseBadge = document.querySelector("[data-smart-site-phases]");
   const core = document.querySelector("[data-smart-site-core]");
   const siteType = document.querySelector("[data-smart-site-type]");
-  const phaseNodes = Array.prototype.slice.call(document.querySelectorAll(".signal-site .phase-node"));
+  const phaseNodes = Array.prototype.slice.call(
+    document.querySelectorAll(".signal-site .phase-node"),
+  );
   const junctionId = zone.replace("Junction ", "");
   const phases = profile.phaseLabels || ["A", "B", "C", "D"];
   const layout = profile.siteLayout || "cross";
@@ -969,8 +1226,10 @@ const updateSmartSiteGraphic = (zone, profile) => {
   }
   if (title) title.textContent = `${junctionId} · Site Graphic`;
   if (phaseBadge) phaseBadge.textContent = `${profile.phases} phases`;
-  if (core) core.innerHTML = `TCS ${junctionId}<span>${profile.phases} phases</span>`;
-  if (siteType) siteType.textContent = profile.siteType || "Signalised junction";
+  if (core)
+    core.innerHTML = `TCS ${junctionId}<span>${profile.phases} phases</span>`;
+  if (siteType)
+    siteType.textContent = profile.siteType || "Signalised junction";
   phaseNodes.forEach((node, index) => {
     node.textContent = phases[index] || "";
   });
@@ -988,12 +1247,29 @@ const buildSmartDelaySeries = (profile) => {
     const day = date.getDay();
     const weekend = day === 0 || day === 6;
     const seeded = seed[index % seed.length] - base;
-    const trend = base >= 50 ? index * 0.75 : base >= 35 ? index * 0.38 : index * 0.12;
-    const commutePulse = day >= 1 && day <= 5 ? (day === 1 || day === 5 ? 4 : 7) : -7;
+    const trend =
+      base >= 50 ? index * 0.75 : base >= 35 ? index * 0.38 : index * 0.12;
+    const commutePulse =
+      day >= 1 && day <= 5 ? (day === 1 || day === 5 ? 4 : 7) : -7;
     const weeklyWave = Math.sin(index / 2.2) * 4;
-    const incidentPulse = (base >= 50 && (index === 12 || index === 18)) ? 10 : 0;
+    const incidentPulse = base >= 50 && (index === 12 || index === 18) ? 10 : 0;
     const recoveryDip = index === 15 ? -6 : 0;
-    const delay = Math.round(Math.max(14, Math.min(85, base - 9 + trend + seeded * 0.42 + commutePulse + weeklyWave + incidentPulse + recoveryDip)));
+    const delay = Math.round(
+      Math.max(
+        14,
+        Math.min(
+          85,
+          base -
+            9 +
+            trend +
+            seeded * 0.42 +
+            commutePulse +
+            weeklyWave +
+            incidentPulse +
+            recoveryDip,
+        ),
+      ),
+    );
     const label = `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
 
     return { label, delay, weekend };
@@ -1006,12 +1282,18 @@ const updateSmartDelayChart = (profile) => {
 
   const series = buildSmartDelaySeries(profile);
   const values = series.map((item) => item.delay);
-  const average = Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+  const average = Math.round(
+    values.reduce((sum, value) => sum + value, 0) / values.length,
+  );
   const peak = Math.max.apply(null, values);
   const recent = values.slice(-7);
   const previous = values.slice(-14, -7);
-  const recentAverage = Math.round(recent.reduce((sum, value) => sum + value, 0) / recent.length);
-  const previousAverage = Math.round(previous.reduce((sum, value) => sum + value, 0) / previous.length);
+  const recentAverage = Math.round(
+    recent.reduce((sum, value) => sum + value, 0) / recent.length,
+  );
+  const previousAverage = Math.round(
+    previous.reduce((sum, value) => sum + value, 0) / previous.length,
+  );
   const delta = recentAverage - previousAverage;
   chart.innerHTML = "";
 
@@ -1037,7 +1319,10 @@ const updateSmartDelayChart = (profile) => {
     const wrap = document.createElement("div");
     const bar = document.createElement("div");
     const label = document.createElement("div");
-    const height = Math.max(12, Math.min(100, Math.round((point.delay / 85) * 100)));
+    const height = Math.max(
+      12,
+      Math.min(100, Math.round((point.delay / 85) * 100)),
+    );
 
     wrap.className = "bar-wrap";
     if (point.weekend) wrap.classList.add("weekend");
@@ -1045,7 +1330,8 @@ const updateSmartDelayChart = (profile) => {
     bar.style.height = `${height}%`;
     bar.dataset.value = `${point.delay}s`;
     label.className = "x";
-    label.textContent = index % 2 === 0 || index === series.length - 1 ? point.label : "";
+    label.textContent =
+      index % 2 === 0 || index === series.length - 1 ? point.label : "";
 
     wrap.appendChild(bar);
     wrap.appendChild(label);
@@ -1062,28 +1348,36 @@ const updateSmartPhaseCards = (profile) => {
   if (!phaseGrid) return;
 
   phaseGrid.innerHTML = "";
-  labels.concat(labels.length < Number(profile.phases) ? ["Ped", "Turn"] : []).slice(0, 6).forEach((phase, index) => {
-    const card = document.createElement("div");
-    const title = document.createElement("b");
-    const detail = document.createElement("span");
-    const green = Math.max(24, 44 - (index * 3) + (Number(profile.delay) > 45 ? 4 : 0));
-    const split = Math.max(10, Math.round(green / 2.4));
+  labels
+    .concat(labels.length < Number(profile.phases) ? ["Ped", "Turn"] : [])
+    .slice(0, 6)
+    .forEach((phase, index) => {
+      const card = document.createElement("div");
+      const title = document.createElement("b");
+      const detail = document.createElement("span");
+      const green = Math.max(
+        24,
+        44 - index * 3 + (Number(profile.delay) > 45 ? 4 : 0),
+      );
+      const split = Math.max(10, Math.round(green / 2.4));
 
-    card.className = "phase-card";
-    if (Number(profile.delay) >= 50 && index >= 3) card.classList.add("danger");
-    else if (Number(profile.delay) >= 35 && index >= 2) card.classList.add("warning");
+      card.className = "phase-card";
+      if (Number(profile.delay) >= 50 && index >= 3)
+        card.classList.add("danger");
+      else if (Number(profile.delay) >= 35 && index >= 2)
+        card.classList.add("warning");
 
-    title.textContent = phase === "Ped" ? "Pedestrian" : `Phase ${phase}`;
-    detail.textContent = card.classList.contains("danger")
-      ? `Delay high · Green ${green}s`
-      : card.classList.contains("warning")
-        ? `Queue watch · Split ${split}%`
-        : `Green ${green}s · Split ${split}%`;
+      title.textContent = phase === "Ped" ? "Pedestrian" : `Phase ${phase}`;
+      detail.textContent = card.classList.contains("danger")
+        ? `Delay high · Green ${green}s`
+        : card.classList.contains("warning")
+          ? `Queue watch · Split ${split}%`
+          : `Green ${green}s · Split ${split}%`;
 
-    card.appendChild(title);
-    card.appendChild(detail);
-    phaseGrid.appendChild(card);
-  });
+      card.appendChild(title);
+      card.appendChild(detail);
+      phaseGrid.appendChild(card);
+    });
 };
 
 const syncSmartJunctionSelection = (zone) => {
@@ -1100,42 +1394,103 @@ const applyProfile = (zone, range) => {
   if (!profile) return;
 
   if (page === "executive") {
-    setCardValue("National Traffic Health Index", profile.health, `<span class="status success">${profile.healthStatus}</span><span>${range} view</span>`);
-    setCardValue("Congestion Summary", profile.congestion, "updated for selected zone");
-    setCardValue("Incident Summary", profile.incidents, "updated for selected zone");
-    setCardValue("Zone Congestion Level", profile.zoneCongestion, `filtered by ${zone}`);
-    setCardValue("Traffic Jam Count", profile.trafficJams, `filtered by ${zone}`);
+    setCardValue(
+      "National Traffic Health Index",
+      profile.health,
+      `<span class="status success">${profile.healthStatus}</span><span>${range} view</span>`,
+    );
+    setCardValue(
+      "Congestion Summary",
+      profile.congestion,
+      "updated for selected zone",
+    );
+    setCardValue(
+      "Incident Summary",
+      profile.incidents,
+      "updated for selected zone",
+    );
+    setCardValue(
+      "Zone Congestion Level",
+      profile.zoneCongestion,
+      `filtered by ${zone}`,
+    );
+    setCardValue(
+      "Traffic Jam Count",
+      profile.trafficJams,
+      `filtered by ${zone}`,
+    );
   }
 
   if (page === "operation") {
-    setCardValue("Live Congestion", profile.congestion, `<span class="status warning">${range}</span> ${zone}`);
-    setCardValue("Incident Alert", profile.incidents, `<span class="status danger">Critical view</span> ${zone}`);
-    setCardValue("Queue Length", profile.queue, `<span class="status blue">Top corridor</span> ${zone}`);
-    setCardValue("Average Delay", profile.delay, `${range.toLowerCase()} travel loss`);
+    setCardValue(
+      "Live Congestion",
+      profile.congestion,
+      `<span class="status warning">${range}</span> ${zone}`,
+    );
+    setCardValue(
+      "Incident Alert",
+      profile.incidents,
+      `<span class="status danger">Critical view</span> ${zone}`,
+    );
+    setCardValue(
+      "Queue Length",
+      profile.queue,
+      `<span class="status blue">Top corridor</span> ${zone}`,
+    );
+    setCardValue(
+      "Average Delay",
+      profile.delay,
+      `${range.toLowerCase()} travel loss`,
+    );
     setCardValue("Hotspots", profile.hotspots, "active congestion clusters");
-    setCardValue("Operator Action", profile.actions, `<span class="status success">In progress</span> response tasks`);
+    setCardValue(
+      "Operator Action",
+      profile.actions,
+      `<span class="status success">In progress</span> response tasks`,
+    );
 
-    if (profile.labels) profile.labels.forEach((label, index) => {
-      const labelNode = document.querySelector(`.ml${index + 1}`);
-      if (labelNode) labelNode.textContent = label;
-    });
+    if (profile.labels)
+      profile.labels.forEach((label, index) => {
+        const labelNode = document.querySelector(`.ml${index + 1}`);
+        if (labelNode) labelNode.textContent = label;
+      });
     moveRealMapToProfile(profile);
   }
 
   if (page === "tdc") {
-    setCardValue("Total Volume", profile.volume, `<span class="status blue">${range}</span> vehicles counted`);
+    setCardValue(
+      "Total Volume",
+      profile.volume,
+      `<span class="status blue">${range}</span> vehicles counted`,
+    );
     setCardValue("Average Speed", profile.speed, "sensor-level average");
     setCardValue("Density", profile.density, "traffic concentration");
     setCardValue("Level of Service", profile.los, "dominant LOS");
-    setCardValue("Device Health", profile.health, `<span class="status success">Normal</span> active feeds`);
+    setCardValue(
+      "Device Health",
+      profile.health,
+      `<span class="status success">Normal</span> active feeds`,
+    );
     moveRealMapToProfile(profile);
   }
 
   if (page === "smart") {
-    setCardValue("Junction Delay", profile.delay, `<span class="status danger">${range}</span> average vehicle delay`);
+    setCardValue(
+      "Junction Delay",
+      profile.delay,
+      `<span class="status danger">${range}</span> average vehicle delay`,
+    );
     setCardValue("Queue Length", profile.queue, "critical approach arm");
-    setCardValue("Phase Performance", profile.phases, `<span class="status blue">Active</span> signal phases`);
-    setCardValue("Signal Efficiency", profile.efficiency, "cycle utilisation score");
+    setCardValue(
+      "Phase Performance",
+      profile.phases,
+      `<span class="status blue">Active</span> signal phases`,
+    );
+    setCardValue(
+      "Signal Efficiency",
+      profile.efficiency,
+      "cycle utilisation score",
+    );
     setCardValue("Cycle Failure Risk", profile.risk, "oversaturated cycles");
     setCardValue("Timing Action", profile.actions, "phases need review");
     syncSmartJunctionSelection(zone);
@@ -1155,15 +1510,31 @@ const applyFilters = () => {
   if (zoneFilter) {
     const pageProfiles = dashboardProfiles[page];
     const activeProfile = pageProfiles ? pageProfiles[zone] : null;
-    const zoneSubtext = activeProfile && activeProfile.zoneSubtext ? activeProfile.zoneSubtext : (zone === "All Zones" ? "National Overview" : "Filtered View");
+    const zoneSubtext =
+      activeProfile && activeProfile.zoneSubtext
+        ? activeProfile.zoneSubtext
+        : zone === "All Zones"
+          ? "National Overview"
+          : "Filtered View";
     zoneFilter.innerHTML = `<span>⌖</span> ${zone}<small>${zoneSubtext}</small>`;
-    zoneFilter.classList.toggle("is-filtered", Boolean(zoneSelect && zoneSelect.selectedIndex > 0));
+    zoneFilter.classList.toggle(
+      "is-filtered",
+      Boolean(zoneSelect && zoneSelect.selectedIndex > 0),
+    );
   }
 
   if (dateFilter) {
-    const timestamp = page === "operation" ? "07 Dec 2021, 11:30 AM" : (page === "tdc" || page === "smart" ? "10 Jun 2026, 11:30 AM" : "09 Jun 2026, 10:49 AM");
+    const timestamp =
+      page === "operation"
+        ? "07 Dec 2021, 11:30 AM"
+        : page === "tdc" || page === "smart"
+          ? "10 Jun 2026, 11:30 AM"
+          : "09 Jun 2026, 10:49 AM";
     dateFilter.innerHTML = `${range}<small>${timestamp}</small>`;
-    dateFilter.classList.toggle("is-filtered", Boolean(rangeSelect && rangeSelect.selectedIndex > 0));
+    dateFilter.classList.toggle(
+      "is-filtered",
+      Boolean(rangeSelect && rangeSelect.selectedIndex > 0),
+    );
   }
 
   closePanels();
@@ -1176,17 +1547,28 @@ document.querySelectorAll("[data-action]").forEach((control) => {
 
     if (action === "toggle-sidebar") {
       body.classList.toggle("sidebar-collapsed");
-      showToast(body.classList.contains("sidebar-collapsed") ? "Sidebar collapsed" : "Sidebar expanded");
+      showToast(
+        body.classList.contains("sidebar-collapsed")
+          ? "Sidebar collapsed"
+          : "Sidebar expanded",
+      );
     }
 
     if (action === "toggle-presentation") {
       body.classList.toggle("presentation");
       body.classList.remove("screenshot");
-      setActiveControl("toggle-presentation", body.classList.contains("presentation"));
+      setActiveControl(
+        "toggle-presentation",
+        body.classList.contains("presentation"),
+      );
       setTimeout(() => {
         if (realMap) realMap.invalidateSize();
       }, 120);
-      showToast(body.classList.contains("presentation") ? "Export view on. Press Esc to exit." : "Export view off");
+      showToast(
+        body.classList.contains("presentation")
+          ? "Export view on. Press Esc to exit."
+          : "Export view off",
+      );
     }
 
     if (action === "toggle-theme") {
@@ -1194,14 +1576,20 @@ document.querySelectorAll("[data-action]").forEach((control) => {
       storeTheme(body.classList.contains("dark") ? "dark" : "light");
       setActiveControl("toggle-theme", body.classList.contains("dark"));
       applyMapTheme();
-      showToast(body.classList.contains("dark") ? "Dark theme enabled" : "Light theme enabled");
+      showToast(
+        body.classList.contains("dark")
+          ? "Dark theme enabled"
+          : "Light theme enabled",
+      );
     }
 
     if (action === "toggle-notifications") togglePanel(notificationsPanel);
     if (action === "toggle-filters") togglePanel(filtersPanel);
 
     if (action === "mark-notifications-read") {
-      document.querySelectorAll(".panel-item.unread").forEach((item) => item.classList.remove("unread"));
+      document
+        .querySelectorAll(".panel-item.unread")
+        .forEach((item) => item.classList.remove("unread"));
       const notifyDot = document.querySelector(".notify-dot");
       if (notifyDot) notifyDot.remove();
       showToast("Notifications marked as read");
@@ -1218,35 +1606,105 @@ document.querySelectorAll("[data-action]").forEach((control) => {
     }
 
     if (action === "apply-filters") applyFilters();
-    if (action === "show-history") showToast("Historical trend view queued for this module");
+    if (action === "show-history")
+      showToast("Historical trend view queued for this module");
 
-    if (action === "calculate-route") showToast("Route calculated: 26 min fastest (NKVE–Sprint) · 32 min shortest/cheapest");
-    if (action === "reset-journey") showToast("Route reset: Putra Heights → KKR Malaysia, Kuala Lumpur");
-    if (action === "depart-now") showToast("Depart now · ETA 11:56 AM · Moderate congestion on route");
-    if (action === "fetch-social") showToast("Fetched 50 records · 09/11/2021 · LLM Trafik / Public Posts");
-    if (action === "reload-api") showToast("Google API reloaded · 48 routes updated · 09/11/2021 02:38 PM");
+    if (action === "calculate-route")
+      showToast(
+        "Route calculated: 26 min fastest (NKVE–Sprint) · 32 min shortest/cheapest",
+      );
+    if (action === "reset-journey")
+      showToast("Route reset: Putra Heights → KKR Malaysia, Kuala Lumpur");
+    if (action === "depart-now")
+      showToast("Depart now · ETA 11:56 AM · Moderate congestion on route");
+    if (action === "fetch-social")
+      showToast("Fetched 50 records · 09/11/2021 · LLM Trafik / Public Posts");
+    if (action === "reload-api")
+      showToast(
+        "Google API reloaded · 48 routes updated · 09/11/2021 02:38 PM",
+      );
     if (action === "ms-select-all") showToast("All 48 routes selected");
     if (action === "ms-unselect") showToast("Selection cleared");
-    if (action === "run-scenario") showToast("Scenario running · Transit modal shift → V/C 0.61 projected");
-    if (action === "cp-tool") { const tool = button.dataset.tool; document.querySelectorAll(".cp-tool").forEach(t => t.classList.remove("active")); button.classList.add("active"); showToast(`Tool selected: ${tool.replace("-", " ")}`); }
-    if (action === "cp-draw") { const tool = button.dataset.tool; if (tool === "undo") { showToast("Last drawing action undone"); return; } if (tool === "save") { showToast("Drawing saved to planning assets"); return; } document.querySelectorAll(".cp-draw-btn").forEach(b => b.classList.remove("active")); button.classList.add("active"); showToast(`Drawing tool: ${tool}`); }
-    if (action === "cp-add") { const type = button.dataset.type; document.querySelectorAll(".cp-menu-row").forEach(r => r.classList.remove("active")); button.classList.add("active"); showToast(`Placed: ${type.replace("-", " ")} marker`); }
+    if (action === "run-scenario")
+      showToast("Scenario running · Transit modal shift → V/C 0.61 projected");
+    if (action === "cp-tool") {
+      const tool = button.dataset.tool;
+      document
+        .querySelectorAll(".cp-tool")
+        .forEach((t) => t.classList.remove("active"));
+      button.classList.add("active");
+      showToast(`Tool selected: ${tool.replace("-", " ")}`);
+    }
+    if (action === "cp-draw") {
+      const tool = button.dataset.tool;
+      if (tool === "undo") {
+        showToast("Last drawing action undone");
+        return;
+      }
+      if (tool === "save") {
+        showToast("Drawing saved to planning assets");
+        return;
+      }
+      document
+        .querySelectorAll(".cp-draw-btn")
+        .forEach((b) => b.classList.remove("active"));
+      button.classList.add("active");
+      showToast(`Drawing tool: ${tool}`);
+    }
+    if (action === "cp-add") {
+      const type = button.dataset.type;
+      document
+        .querySelectorAll(".cp-menu-row")
+        .forEach((r) => r.classList.remove("active"));
+      button.classList.add("active");
+      showToast(`Placed: ${type.replace("-", " ")} marker`);
+    }
     if (action === "cp-export") showToast("Planning map exported to PNG");
-    if (action === "run-forecast") showToast("Forecast running · AI model processing 6 data streams · ETA 3 seconds");
-    if (action === "calculate-impact") showToast("Impact calculated · 18.6 t CO₂ · 7.4 kL fuel wastage · Model updated");
-    if (action === "refresh-eta") showToast("Bus ETA refreshed · BD664 next in 6 min · Route 710 on schedule");
-    if (action === "select-bus-route") { const route = button.dataset.route; document.querySelectorAll(".bus-route-item").forEach(i => i.classList.remove("active")); button.classList.add("active"); showToast(`Route ${route} selected`); }
-    if (action === "add-user") showToast("Add User · Invite form opening · RBAC role assignment required");
-    if (action === "edit-thresholds") showToast("Threshold editor · Changes require admin approval before taking effect");
-    if (action === "view-audit") showToast("Audit Trail · Exporting last 30 days · 2,847 events logged");
-    if (action === "mark-notifications-read") { document.querySelectorAll(".panel-item.unread").forEach(i => i.classList.remove("unread")); showToast("All notifications marked as read"); }
+    if (action === "run-forecast")
+      showToast(
+        "Forecast running · AI model processing 6 data streams · ETA 3 seconds",
+      );
+    if (action === "calculate-impact")
+      showToast(
+        "Impact calculated · 18.6 t CO₂ · 7.4 kL fuel wastage · Model updated",
+      );
+    if (action === "refresh-eta")
+      showToast(
+        "Bus ETA refreshed · BD664 next in 6 min · Route 710 on schedule",
+      );
+    if (action === "select-bus-route") {
+      const route = button.dataset.route;
+      document
+        .querySelectorAll(".bus-route-item")
+        .forEach((i) => i.classList.remove("active"));
+      button.classList.add("active");
+      showToast(`Route ${route} selected`);
+    }
+    if (action === "add-user")
+      showToast(
+        "Add User · Invite form opening · RBAC role assignment required",
+      );
+    if (action === "edit-thresholds")
+      showToast(
+        "Threshold editor · Changes require admin approval before taking effect",
+      );
+    if (action === "view-audit")
+      showToast("Audit Trail · Exporting last 30 days · 2,847 events logged");
+    if (action === "mark-notifications-read") {
+      document
+        .querySelectorAll(".panel-item.unread")
+        .forEach((i) => i.classList.remove("unread"));
+      showToast("All notifications marked as read");
+    }
   });
 });
 
 document.querySelectorAll("#severity-filter button").forEach((button) => {
   button.addEventListener("click", () => {
     selectedSeverity = button.dataset.severity;
-    document.querySelectorAll("#severity-filter button").forEach((option) => option.classList.remove("selected"));
+    document
+      .querySelectorAll("#severity-filter button")
+      .forEach((option) => option.classList.remove("selected"));
     button.classList.add("selected");
   });
 });
@@ -1254,18 +1712,24 @@ document.querySelectorAll("#severity-filter button").forEach((button) => {
 document.querySelectorAll(".map-toggle button").forEach((button) => {
   button.addEventListener("click", () => {
     const mapCard = button.closest(".operation-map-card");
-    const base = button.dataset.mapBase || button.textContent.trim().toLowerCase();
+    const base =
+      button.dataset.mapBase || button.textContent.trim().toLowerCase();
 
     const toggle = button.closest(".map-toggle");
-    if (toggle) toggle.querySelectorAll("button").forEach((option) => {
-      option.classList.remove("selected");
-      option.setAttribute("aria-pressed", "false");
-    });
+    if (toggle)
+      toggle.querySelectorAll("button").forEach((option) => {
+        option.classList.remove("selected");
+        option.setAttribute("aria-pressed", "false");
+      });
     button.classList.add("selected");
     button.setAttribute("aria-pressed", "true");
 
     applyMapTheme();
-    showToast(body.classList.contains("dark") ? `${button.textContent.trim()} selected. Night map active in dark mode.` : `${button.textContent.trim()} base layer selected`);
+    showToast(
+      body.classList.contains("dark")
+        ? `${button.textContent.trim()} selected. Night map active in dark mode.`
+        : `${button.textContent.trim()} base layer selected`,
+    );
   });
 });
 
@@ -1304,7 +1768,9 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         void tdcMapCard.offsetWidth;
         tdcMapCard.classList.add("is-centering");
         const device = zoneSelect ? zoneSelect.value : "SRT_VIDS_005";
-        const profile = dashboardProfiles.tdc ? dashboardProfiles.tdc[device] : null;
+        const profile = dashboardProfiles.tdc
+          ? dashboardProfiles.tdc[device]
+          : null;
         moveRealMapToProfile(profile || dashboardProfiles.tdc["SRT_VIDS_005"]);
         setTimeout(() => tdcMapCard.classList.remove("is-centering"), 760);
         showToast("TDC map centered on selected device");
@@ -1327,8 +1793,12 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         void smartMapCard.offsetWidth;
         smartMapCard.classList.add("is-centering");
         const junction = zoneSelect ? zoneSelect.value : "Junction 107";
-        const profile = dashboardProfiles.smart ? dashboardProfiles.smart[junction] : null;
-        moveRealMapToProfile(profile || dashboardProfiles.smart["Junction 107"]);
+        const profile = dashboardProfiles.smart
+          ? dashboardProfiles.smart[junction]
+          : null;
+        moveRealMapToProfile(
+          profile || dashboardProfiles.smart["Junction 107"],
+        );
         setTimeout(() => smartMapCard.classList.remove("is-centering"), 760);
         showToast("Signal map centered on selected junction");
         return;
@@ -1373,7 +1843,10 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         msMapCard.classList.remove("is-centering");
         void msMapCard.offsetWidth;
         msMapCard.classList.add("is-centering");
-        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.12, 101.66], 12, { animate: true, duration: 0.65 }); }
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.12, 101.66], 12, { animate: true, duration: 0.65 });
+        }
         setTimeout(() => msMapCard.classList.remove("is-centering"), 760);
         showToast("Map centered on Kuala Lumpur / Klang Valley");
         return;
@@ -1394,7 +1867,10 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         cpMapCard.classList.remove("is-centering");
         void cpMapCard.offsetWidth;
         cpMapCard.classList.add("is-centering");
-        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.16, 101.67], 12, { animate: true, duration: 0.65 }); }
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.16, 101.67], 12, { animate: true, duration: 0.65 });
+        }
         setTimeout(() => cpMapCard.classList.remove("is-centering"), 760);
         showToast("Map centered on Kuala Lumpur planning area");
         return;
@@ -1415,7 +1891,10 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         busMapCard.classList.remove("is-centering");
         void busMapCard.offsetWidth;
         busMapCard.classList.add("is-centering");
-        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.09, 101.56], 11, { animate: true, duration: 0.65 }); }
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.09, 101.56], 11, { animate: true, duration: 0.65 });
+        }
         setTimeout(() => busMapCard.classList.remove("is-centering"), 760);
         showToast("Bus map centered on Klang–KL corridor");
         return;
@@ -1436,7 +1915,13 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         predMapCard.classList.remove("is-centering");
         void predMapCard.offsetWidth;
         predMapCard.classList.add("is-centering");
-        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.148, 101.693], 12, {
+            animate: true,
+            duration: 0.65,
+          });
+        }
         setTimeout(() => predMapCard.classList.remove("is-centering"), 760);
         showToast("Map centered on Greater KL prediction zone");
         return;
@@ -1455,7 +1940,13 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         sustMapCard.classList.remove("is-centering");
         void sustMapCard.offsetWidth;
         sustMapCard.classList.add("is-centering");
-        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.148, 101.693], 12, {
+            animate: true,
+            duration: 0.65,
+          });
+        }
         setTimeout(() => sustMapCard.classList.remove("is-centering"), 760);
         showToast("Map centered on Greater KL emission zones");
         return;
@@ -1474,7 +1965,13 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         rsMapCard.classList.remove("is-centering");
         void rsMapCard.offsetWidth;
         rsMapCard.classList.add("is-centering");
-        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.148, 101.693], 12, {
+            animate: true,
+            duration: 0.65,
+          });
+        }
         setTimeout(() => rsMapCard.classList.remove("is-centering"), 760);
         showToast("Map centered on Greater KL road safety zones");
         return;
@@ -1493,7 +1990,13 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         dqMapCard.classList.remove("is-centering");
         void dqMapCard.offsetWidth;
         dqMapCard.classList.add("is-centering");
-        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.148, 101.693], 12, {
+            animate: true,
+            duration: 0.65,
+          });
+        }
         setTimeout(() => dqMapCard.classList.remove("is-centering"), 760);
         showToast("Map centered on Greater KL agency integration zones");
         return;
@@ -1512,7 +2015,13 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
         bnMapCard.classList.remove("is-centering");
         void bnMapCard.offsetWidth;
         bnMapCard.classList.add("is-centering");
-        if (realMap) { realMap.invalidateSize(); realMap.flyTo([3.148, 101.693], 12, { animate: true, duration: 0.65 }); }
+        if (realMap) {
+          realMap.invalidateSize();
+          realMap.flyTo([3.148, 101.693], 12, {
+            animate: true,
+            duration: 0.65,
+          });
+        }
         setTimeout(() => bnMapCard.classList.remove("is-centering"), 760);
         showToast("Map centered on Greater KL capacity hotspots");
         return;
@@ -1533,7 +2042,11 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
       setTimeout(() => {
         if (realMap) realMap.invalidateSize();
       }, 180);
-      showToast(mapCard.classList.contains("is-expanded") ? "Map expanded" : "Map restored");
+      showToast(
+        mapCard.classList.contains("is-expanded")
+          ? "Map expanded"
+          : "Map restored",
+      );
       return;
     }
 
@@ -1542,8 +2055,12 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
       void mapCard.offsetWidth;
       mapCard.classList.add("is-centering");
       const zone = zoneSelect ? zoneSelect.value : "Kuala Lumpur";
-      const profile = dashboardProfiles.operation ? dashboardProfiles.operation[zone] : null;
-      moveRealMapToProfile(profile || dashboardProfiles.operation["Kuala Lumpur"]);
+      const profile = dashboardProfiles.operation
+        ? dashboardProfiles.operation[zone]
+        : null;
+      moveRealMapToProfile(
+        profile || dashboardProfiles.operation["Kuala Lumpur"],
+      );
       setTimeout(() => mapCard.classList.remove("is-centering"), 760);
       showToast("Map centered on active zone");
       return;
@@ -1552,23 +2069,38 @@ document.querySelectorAll(".layer-btn, .map-btn").forEach((button) => {
     if (!layer) return;
 
     button.classList.toggle("is-active");
-    const enabled = button.classList.contains("is-active");
-    setMapLayer(layer, enabled);
+    const enabled = setMapLayer(layer, button.classList.contains("is-active"));
     syncLayerCards();
-    showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+    if (layer !== "traffic" || enabled || googleMapsApiKey) {
+      showToast(`${label} ${enabled ? "enabled" : "hidden"}`);
+    }
   });
 });
 
 const setMapLayer = (layer, enabled) => {
   const mapCard = document.querySelector(".operation-map-card");
-  const layerButton = document.querySelector(`.layer-btn[data-map-layer="${layer}"]`);
+  const layerButton = document.querySelector(
+    `.layer-btn[data-map-layer="${layer}"]`,
+  );
 
   if (layer === "traffic") {
-    if (googleMapsApiKey) showGoogleTraffic(enabled);
-    if (mapCard) mapCard.classList.toggle("hide-traffic", !enabled);
+    showGoogleTraffic(enabled);
+    if (mapCard) mapCard.classList.add("hide-traffic");
+    if (enabled && !googleMapsApiKey) enabled = false;
   } else if (layer === "roads" && realMap && roadOverlayLayer) {
-    if (enabled && !realMap.hasLayer(roadOverlayLayer)) roadOverlayLayer.addTo(realMap);
-    if (!enabled && realMap.hasLayer(roadOverlayLayer)) realMap.removeLayer(roadOverlayLayer);
+    if (googleMapsApiKey) {
+      showGoogleRoads(enabled);
+      if (realMap.hasLayer(roadOverlayLayer))
+        realMap.removeLayer(roadOverlayLayer);
+    } else {
+      if (enabled && !realMap.hasLayer(roadOverlayLayer))
+        roadOverlayLayer.addTo(realMap);
+      if (!enabled && realMap.hasLayer(roadOverlayLayer))
+        realMap.removeLayer(roadOverlayLayer);
+    }
+  } else if (layer === "roads") {
+    showGoogleRoads(enabled);
+    if (enabled && !googleMapsApiKey) enabled = false;
   } else if (mapCard) {
     mapCard.classList.toggle("hide-" + layer, !enabled);
   }
@@ -1577,13 +2109,17 @@ const setMapLayer = (layer, enabled) => {
     layerButton.classList.toggle("is-active", enabled);
     layerButton.setAttribute("aria-pressed", String(enabled));
   }
+
+  return enabled;
 };
 
 const syncLayerCards = () => {
   document.querySelectorAll(".layer-card").forEach((card) => {
     const layers = (card.dataset.layerGroup || "").split(",");
     const allEnabled = layers.every((layer) => {
-      const layerButton = document.querySelector(`.layer-btn[data-map-layer="${layer}"]`);
+      const layerButton = document.querySelector(
+        `.layer-btn[data-map-layer="${layer}"]`,
+      );
       return layerButton && layerButton.classList.contains("is-active");
     });
     const badge = card.querySelector(".badge");
@@ -1602,11 +2138,14 @@ document.querySelectorAll(".layer-card").forEach((card) => {
     const layers = (card.dataset.layerGroup || "").split(",");
     const shouldEnable = !card.classList.contains("is-active");
     const labelNode = card.querySelector("b");
-    const label = labelNode && labelNode.textContent ? labelNode.textContent.trim() : "Layer group";
+    const label =
+      labelNode && labelNode.textContent
+        ? labelNode.textContent.trim()
+        : "Layer group";
 
     layers.forEach((layer) => setMapLayer(layer, shouldEnable));
     syncLayerCards();
-    showToast(`${label} ${shouldEnable ? "enabled" : "hidden"}`);
+    showToast(`${label} ${card.classList.contains("is-active") ? "enabled" : "hidden"}`);
   });
 });
 
@@ -1614,21 +2153,28 @@ document.querySelectorAll(".alert, .action").forEach((button) => {
   button.addEventListener("click", () => {
     if (button.classList.contains("layer-card")) return;
     const labelNode = button.querySelector("b");
-    const label = labelNode && labelNode.textContent ? labelNode.textContent.trim() : "Operation item";
+    const label =
+      labelNode && labelNode.textContent
+        ? labelNode.textContent.trim()
+        : "Operation item";
     showToast(`${label} selected`);
   });
 });
 
 document.querySelectorAll(".social-marker").forEach((marker) => {
   marker.addEventListener("click", () => {
-    document.querySelectorAll(".social-marker.is-selected").forEach((selectedMarker) => {
-      if (selectedMarker !== marker) selectedMarker.classList.remove("is-selected");
-    });
+    document
+      .querySelectorAll(".social-marker.is-selected")
+      .forEach((selectedMarker) => {
+        if (selectedMarker !== marker)
+          selectedMarker.classList.remove("is-selected");
+      });
 
     marker.classList.toggle("is-selected");
 
     const countNode = marker.querySelector("small");
-    const count = countNode && countNode.textContent ? countNode.textContent.trim() : "0";
+    const count =
+      countNode && countNode.textContent ? countNode.textContent.trim() : "0";
     const platform = marker.dataset.platform || "Social";
     const signal = marker.dataset.signal || "public report";
     const tone = marker.dataset.tone || "Monitor";
@@ -1644,9 +2190,12 @@ document.querySelectorAll(".social-marker").forEach((marker) => {
 
 document.querySelectorAll(".asset-marker").forEach((marker) => {
   marker.addEventListener("click", () => {
-    document.querySelectorAll(".asset-marker.is-selected").forEach((selectedMarker) => {
-      if (selectedMarker !== marker) selectedMarker.classList.remove("is-selected");
-    });
+    document
+      .querySelectorAll(".asset-marker.is-selected")
+      .forEach((selectedMarker) => {
+        if (selectedMarker !== marker)
+          selectedMarker.classList.remove("is-selected");
+      });
 
     marker.classList.toggle("is-selected");
 
@@ -1666,13 +2215,18 @@ document.querySelectorAll(".asset-marker").forEach((marker) => {
 
 document.querySelectorAll(".device-row").forEach((row) => {
   row.addEventListener("click", () => {
-    document.querySelectorAll(".device-row.is-selected").forEach((selectedRow) => {
-      selectedRow.classList.remove("is-selected");
-    });
+    document
+      .querySelectorAll(".device-row.is-selected")
+      .forEach((selectedRow) => {
+        selectedRow.classList.remove("is-selected");
+      });
     row.classList.add("is-selected");
 
     const labelNode = row.querySelector("b");
-    const label = labelNode && labelNode.textContent ? labelNode.textContent.trim() : "TDC device";
+    const label =
+      labelNode && labelNode.textContent
+        ? labelNode.textContent.trim()
+        : "TDC device";
     const profile = row.dataset.profile;
 
     if (profile && zoneSelect) {
@@ -1703,17 +2257,20 @@ navItems.forEach((item) => {
     item.classList.add("active");
 
     const labelNode = item.querySelector(".nav-text");
-    const label = labelNode && labelNode.textContent ? labelNode.textContent : "Dashboard";
+    const label =
+      labelNode && labelNode.textContent ? labelNode.textContent : "Dashboard";
     document.querySelector("h1").textContent = label;
-    document.querySelector(".subtitle").textContent = label === "Executive Dashboard"
-      ? "Real-time overview of national traffic conditions"
-      : "Previewing module shell with executive-level metrics retained";
+    document.querySelector(".subtitle").textContent =
+      label === "Executive Dashboard"
+        ? "Real-time overview of national traffic conditions"
+        : "Previewing module shell with executive-level metrics retained";
     showToast(`${label} selected`);
   });
 });
 
 document.addEventListener("keydown", (event) => {
-  const isSearchShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+  const isSearchShortcut =
+    (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
 
   if (isSearchShortcut) {
     event.preventDefault();
@@ -1729,7 +2286,10 @@ document.addEventListener("keydown", (event) => {
       return;
     }
     closePanels();
-    if (body.classList.contains("presentation") || body.classList.contains("screenshot")) {
+    if (
+      body.classList.contains("presentation") ||
+      body.classList.contains("screenshot")
+    ) {
       body.classList.remove("presentation", "screenshot");
       setActiveControl("toggle-presentation", false);
       showToast("Returned to normal view");
@@ -1770,10 +2330,25 @@ if (page === "smart" && zoneSelect) {
 applyOperationDeepLink();
 
 const days = ["07/12", "06/12", "05/12", "04/12", "03/12", "02/12", "01/12"];
-const times = ["12am", "2am", "4am", "6am", "8am", "12pm", "2pm", "4pm", "6pm", "8pm", "10pm", ""];
+const times = [
+  "12am",
+  "2am",
+  "4am",
+  "6am",
+  "8am",
+  "12pm",
+  "2pm",
+  "4pm",
+  "6pm",
+  "8pm",
+  "10pm",
+  "",
+];
 
 if (heatmap) {
-  const header = ["<div></div>"].concat(times.map((time) => `<div class="h">${time}</div>`));
+  const header = ["<div></div>"].concat(
+    times.map((time) => `<div class="h">${time}</div>`),
+  );
   const rows = [];
 
   days.forEach((day, dayIndex) => {
@@ -1781,8 +2356,17 @@ if (heatmap) {
 
     for (let hourIndex = 0; hourIndex < 12; hourIndex += 1) {
       const score = (hourIndex * 9 + dayIndex * 7) % 100;
-      const level = score > 82 ? "severe" : score > 62 ? "heavy" : score > 34 ? "mod" : "smooth";
-      cells.push(`<div class="cell ${level}" aria-label="${day} ${times[hourIndex]} ${level}"></div>`);
+      const level =
+        score > 82
+          ? "severe"
+          : score > 62
+            ? "heavy"
+            : score > 34
+              ? "mod"
+              : "smooth";
+      cells.push(
+        `<div class="cell ${level}" aria-label="${day} ${times[hourIndex]} ${level}"></div>`,
+      );
     }
 
     cells.forEach((cell) => rows.push(cell));

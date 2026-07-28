@@ -1,0 +1,14 @@
+services:
+  kkr-dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: kkr-dashboard:latest
+    container_name: kkr-dashboard
+    restart: unless-stopped
+    ports:
+      - "26061:26061"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 26061
+      VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}

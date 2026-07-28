@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.claude
+.codex
+.agents
+npm-debug.log
+README.md
+docker
+docs
+tests
+env
+scripts

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body data-page="operation">
   <div class="app">
@@ -147,15 +147,7 @@
             <div class="operation-map">
               <div id="real-map" class="real-map" aria-label="Live Kuala Lumpur map"></div>
               <div id="google-map" class="google-map" aria-label="Google traffic map"></div>
-              <svg class="mock-traffic-layer traffic-layer" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-                <path class="traffic-flow smooth" d="M30 145 C170 110, 300 130, 440 165 S760 205, 965 155" />
-                <path class="traffic-flow moderate" d="M60 310 C210 265, 360 285, 505 315 S760 375, 940 330" />
-                <path class="traffic-flow heavy" d="M180 455 C315 390, 455 410, 600 468 S790 505, 930 455" />
-                <path class="traffic-flow severe" d="M120 365 C230 300, 310 235, 420 205 S585 220, 700 170" />
-                <path class="traffic-flow moderate" d="M570 120 C590 235, 640 330, 735 410 S865 485, 955 540" />
-              </svg>
               <div class="map-label ml1">Kuala Lumpur</div><div class="map-label ml2">Ampang</div><div class="map-label ml3">Bangsar</div>
-              <span class="marker traffic-layer m1"><i data-lucide="octagon-alert"></i></span><span class="marker traffic-layer m2"><i data-lucide="triangle-alert"></i></span>
               <span class="marker asset-marker bus-marker bus-layer m3" role="button" tabindex="0" aria-label="Bus stop KJ14 Pasar Seni, 6 minute headway, on time" data-asset-type="Bus stop" data-asset-name="KJ14 Pasar Seni" data-asset-status="On time" data-asset-detail="6 min headway"><i data-lucide="bus"></i></span>
               <span class="social-marker social-layer facebook m4" role="button" tabindex="0" aria-label="Facebook social signal, 24 posts, collision reports" data-platform="Facebook" data-signal="Collision reports" data-tone="High"><i data-lucide="message-circle"></i><small>24</small></span>
               <span class="social-marker social-layer x-social m9" role="button" tabindex="0" aria-label="X social signal, 61 posts, heavy queue" data-platform="X" data-signal="Heavy queue" data-tone="Critical"><i data-lucide="radio"></i><small>61</small></span>
@@ -169,9 +161,7 @@
               <span class="social-marker social-layer facebook m17" role="button" tabindex="0" aria-label="Facebook social signal, 9 posts, bus delay" data-platform="Facebook" data-signal="Bus delay" data-tone="Low"><i data-lucide="message-circle"></i><small>9</small></span>
               <span class="social-marker social-layer x-social m18" role="button" tabindex="0" aria-label="X social signal, 28 posts, detour chatter" data-platform="X" data-signal="Detour chatter" data-tone="Medium"><i data-lucide="radio"></i><small>28</small></span>
               <span class="social-marker social-layer youtube m19" role="button" tabindex="0" aria-label="YouTube social signal, 7 videos, dashcam reports" data-platform="YouTube" data-signal="Dashcam reports" data-tone="Low"><i data-lucide="video"></i><small>7</small></span>
-              <span class="marker traffic-layer m5"><i data-lucide="car"></i></span>
               <span class="marker asset-marker junction-marker junction-layer m6" role="button" tabindex="0" aria-label="Junction J-204 Jalan Tun Razak, adaptive timing active, 81 percent flow" data-asset-type="Junction" data-asset-name="J-204 Tun Razak" data-asset-status="Adaptive timing" data-asset-detail="81% flow"><i data-lucide="waypoints"></i></span>
-              <span class="marker traffic-layer m7"><i data-lucide="triangle-alert"></i></span><span class="marker traffic-layer m8"><i data-lucide="octagon-alert"></i></span>
               <span class="marker asset-marker bus-marker bus-layer m20" role="button" tabindex="0" aria-label="Bus stop B112 Bukit Bintang, crowded platform, 4 minute headway" data-asset-type="Bus stop" data-asset-name="B112 Bukit Bintang" data-asset-status="Crowded" data-asset-detail="4 min headway"><i data-lucide="bus-front"></i></span>
               <span class="marker asset-marker bus-marker bus-layer m21" role="button" tabindex="0" aria-label="Bus stop B209 Ampang Park, delayed service, 12 minute headway" data-asset-type="Bus stop" data-asset-name="B209 Ampang Park" data-asset-status="Delayed" data-asset-detail="12 min headway"><i data-lucide="bus"></i></span>
               <span class="marker asset-marker bus-marker bus-layer m22" role="button" tabindex="0" aria-label="Bus stop B318 Bangsar, normal service, 7 minute headway" data-asset-type="Bus stop" data-asset-name="B318 Bangsar" data-asset-status="Normal" data-asset-detail="7 min headway"><i data-lucide="bus-front"></i></span>
@@ -262,10 +252,10 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script>
-    window.NITMC_GOOGLE_MAPS_API_KEY = "";
+    window.NITMC_GOOGLE_MAPS_API_KEY = "%VITE_GOOGLE_MAPS_API_KEY%";
   </script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-  <script src="app.js?v=20260610-5"></script>
+  <script src="/js/app.js?v=20260610-5"></script>
 </body>
 </html>
