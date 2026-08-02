@@ -1,0 +1,12 @@
+{
+  "name": "kkr-dashboard",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite --config config/vite.config.mjs",
+    "build": "vite build --config config/vite.config.mjs",
+    "preview": "vite preview --config config/vite.config.mjs"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
